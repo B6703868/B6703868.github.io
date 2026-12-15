@@ -1,0 +1,254 @@
+/* Draft redesign — black, white and grey, with crimson as a small accent (mood board: Desktop/portr/ref) */
+:root {
+  --paper: #ecebe7;
+  --paper-2: #f7f6f3;
+  --slab: #dddcd7;
+  --ink: #0e0e0e;
+  --mute: #6b6a65;   /* 5:1 on paper, 4.6:1 on the grey slab (was #8b8a85, 3.2:1) */
+  --red: #9e1422;      /* crimson accent: keep it to small touches, the base stays black/white/grey */
+  --red-2: #c21d2e;
+  --chrome: linear-gradient(90deg, #2b2b2b 0%, #8d8d8d 18%, #f4f4f4 42%, #bdbdbd 60%, #3a3a3a 100%);
+  /* typography system: one serif pair for headings, one sans pair for text.
+     Latin glyphs come from the first family, Thai glyphs fall through to the second. */
+  --serif: "Cormorant Garamond", "Anuphan", serif;   /* Thai in headings uses the same Anuphan as the text */
+  --sans: "DM Sans", "Anuphan", sans-serif;
+  --display: var(--serif);
+  --body: var(--sans);
+  --mono: var(--sans);      /* small tracked labels: DM Sans caps, tabular figures */
+  --script: var(--serif);   /* accents: Cormorant italic */
+  --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper-2); color: var(--ink); font: 400 16px/1.7 var(--body); -webkit-font-smoothing: antialiased;
+  font-synthesis: none; font-optical-sizing: auto; font-variant-numeric: lining-nums; text-rendering: optimizeLegibility; }
+/* hierarchy: serif headings, sans text. Thai needs taller lines so stacked vowels and tone marks never clip */
+h1, h2, h3 { font-family: var(--serif); font-weight: 500; letter-spacing: -.01em; line-height: 1.15; }
+:lang(th) h1, :lang(th) h2, :lang(th) h3 { line-height: 1.4; letter-spacing: 0; }
+:lang(th) body, :lang(th) p, :lang(th) li { line-height: 1.8; }
+button, input, select, textarea { font-family: var(--sans); }
+button { color: inherit; }   /* iOS otherwise paints button text system blue */
+a { color: inherit; }
+img { display: block; max-width: 100%; }
+.mono { font-family: var(--mono); font-size: 11px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+.script { font-family: var(--script); font-style: italic; font-weight: 500; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: fixed; inset: 0 0 auto 0; z-index: 50; height: 76px;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 clamp(16px, 4vw, 48px);
+  pointer-events: none;
+}
+.topbar > * { pointer-events: auto; }
+/* name + language: ink on light sections, white over dark ones (site.js toggles .on-dark) */
+.brand, .lang { color: var(--ink); transition: color .3s; }
+.topbar.on-dark .brand, .topbar.on-dark .lang { color: #fff; }
+.brand { justify-self: start; text-decoration: none; font: 600 12px var(--body); letter-spacing: .16em; }
+/* main menu lives in the centre pill; the chrome capsule slides under the current page */
+.pill {
+  position: relative; display: flex; align-items: center; gap: 2px; padding: 6px; border-radius: 999px;
+  background: rgba(236, 235, 231, .78); backdrop-filter: blur(10px);
+}
+.pill a {
+  position: relative; z-index: 1; min-width: 104px; padding: 8px 20px; border-radius: 999px; text-align: center;
+  text-decoration: none; font: 600 13px/1.4 var(--body); letter-spacing: .04em; color: var(--ink); opacity: .74; transition: opacity .25s;   /* .74 keeps the idle labels above 4.5:1 on the pill */
+}
+.pill a:hover, .pill a.spot { opacity: 1; }
+.pill a[aria-disabled="true"] { cursor: default; }
+.pill a[aria-disabled="true"]:hover { opacity: .55; }
+.pill .ind { position: absolute; z-index: 0; top: 6px; bottom: 6px; left: 0; width: 0; height: auto; opacity: 0; }
+.pill .ind.on { opacity: 1; transition: left .5s cubic-bezier(.22, .8, .2, 1), width .5s cubic-bezier(.22, .8, .2, 1); }
+.pill .ind.still { transition: none; }
+@media (max-width: 640px) { .brand { display: none; } .pill a { min-width: 0; padding: 7px 12px; font-size: 12px; } }
+.capsule { width: 92px; height: 30px; border-radius: 999px; background: var(--chrome); box-shadow: inset 0 1px 2px rgba(255,255,255,.7), 0 2px 6px rgba(0,0,0,.18); }
+.capsule.sm { width: 54px; height: 20px; }
+.lang { justify-self: end; display: flex; gap: 4px; }
+.lang button {
+  font: 500 11px var(--mono); letter-spacing: .12em; padding: 7px 11px; border-radius: 999px; cursor: pointer;
+  border: 1px solid currentColor; background: transparent; color: inherit; transition: background .3s, color .3s;
+}
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--paper-2); border-color: var(--ink); }
+.topbar.on-dark .lang button[aria-pressed="true"] { background: #fff; color: #000; border-color: #fff; }
+
+/* ---------- buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; gap: 10px; padding: 11px 20px; border-radius: 999px;
+  font: 500 14px var(--body); text-decoration: none; border: 1px solid var(--ink); transition: transform .2s, background .2s, color .2s;
+  color: var(--ink); background: transparent;   /* iOS paints a bare <button> blue on grey */
+  min-height: 44px; justify-content: center;   /* a full finger-sized target */
+}
+.btn:hover { transform: translateY(-2px); }
+.btn.dark { background: var(--ink); color: var(--paper-2); }
+.btn.dark:hover { background: var(--red); border-color: var(--red); }
+.btn.ghost:hover { background: var(--ink); color: var(--paper-2); }
+.arrow { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid currentColor; display: inline-grid; place-items: center; font-size: 15px; }
+
+/* ================= motion (driven by motion.js; see the hierarchy notes there) ================= */
+:root { --ease-out: cubic-bezier(.16, 1, .3, 1); --ease-io: cubic-bezier(.76, 0, .24, 1); }
+
+/* page transition: a terminal screen (motion.js). body::before is the same dark grid, painted before any script
+   runs so the page never flashes; it hides once the real terminal element is mounted, and lifts by itself after
+   2.5 s if motion.js never runs */
+:root { --code: ui-monospace, "Cascadia Mono", Consolas, "SFMono-Regular", "Liberation Mono", monospace, "Anuphan";
+  --sig: #e0465a; --sig-2: #f7f6f3; --term-bg: #0e0e0e;   /* brand only: black, white, grey, crimson */
+  --grid: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 32px 32px, linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px) 0 0 / 32px 32px; }
+html.pt-in body::before {
+  content: ""; position: fixed; inset: 0; z-index: 9999; pointer-events: none; background: var(--grid), var(--term-bg);
+  animation: pt-lift .6s var(--ease-io) 2.5s forwards;
+}
+html.pt-term body::before { display: none; }
+@keyframes pt-lift { to { clip-path: inset(100% 0 0 0); } }
+.term { position: fixed; inset: 0; z-index: 9999; background: var(--grid), var(--term-bg); color: #d9d8d4; font: 13px/1.75 var(--code); }
+.term::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.03) 0 1px, transparent 1px 3px); }
+.term-in { position: absolute; left: clamp(20px, 6vw, 84px); right: 20px; bottom: clamp(28px, 9vh, 96px); }
+.term-out { margin: 0; font: inherit; white-space: pre-wrap; }
+.term-out::after { content: "▍"; color: var(--sig); animation: blink 1s steps(1) infinite; }
+.term .cmd { color: var(--sig); }
+.term .dim { color: #77756f; }
+.term-scan { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: var(--sig); box-shadow: 0 0 14px var(--sig), 0 0 2px #fff; opacity: 0; }
+.term.wipe { animation: term-wipe .3s var(--ease-io) both; }
+.term.wipe .term-scan { animation: scan .3s var(--ease-io) both; }
+.term.lift { animation: term-lift .55s var(--ease-io) forwards; }
+.term.lift .term-scan { animation: scan .55s var(--ease-io) both; }
+.term.glitch .term-in { animation: glitch .18s steps(3) 1; }
+@keyframes term-wipe { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes term-lift { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(100% 0 0 0); } }
+@keyframes scan { from { top: 0; opacity: 1; } 92% { opacity: 1; } to { top: 100%; opacity: 0; } }
+@keyframes glitch { 0% { translate: -4px 0; text-shadow: 2px 0 #ff2a55, -2px 0 var(--sig-2); } 50% { translate: 3px 1px; } 100% { translate: 0 0; text-shadow: none; } }
+@keyframes blink { 50% { opacity: 0; } }
+
+/* reveal start states only; motion.js animates them in with the Web Animations API
+   (so the reveal never fights each element's own hover transitions) */
+.split:not(.in) .wi { translate: 0 105%; }
+.split .w { display: inline-block; overflow: hidden; vertical-align: top; padding: .12em .02em .18em; margin: -.12em -.02em -.18em; }
+.split .wi { display: inline-block; }
+.rv:not(.in) { opacity: 0; translate: 0 26px; }
+.rv-scale:not(.in) { opacity: 0; scale: .94; }
+.rv-mask:not(.in) { clip-path: inset(100% 0 0 0); }
+
+/* micro-interactions: 200–400 ms */
+.btn, .lang button, .links .copy { transition: transform .25s var(--ease-out), translate .3s var(--ease-out), background-color .25s, color .25s, border-color .25s; }
+.btn .arrow { transition: transform .35s var(--ease-out); }
+.btn:hover .arrow { transform: scale(1.12); }
+.links > a { background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .4s var(--ease-out), color .25s; }
+.links > a:hover { background-size: 100% 1px; color: var(--red); }
+.tilt { transition: transform .4s var(--ease-out); will-change: transform; }
+.tilt:hover { transition: transform .12s linear; }
+.brands .logo img, .fcard img { transition: transform .45s var(--ease-out); }
+.brands figure:hover .logo img, .fcard:hover img { transform: scale(1.06); }
+.chip { transition: transform .25s var(--ease-out), background-color .25s; }
+.chip:hover { transform: translateY(-2px); }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ================= developer-style UI (motion.js → devUI) ================= */
+/* mechanical press: a short drop with an inset shadow, instant */
+.btn:active, .pill a:active, .lang button:active, .filters button:active, .view button:active, .links .copy:active, .snd-switch:active, #prev:active, #next:active {
+  transform: translateY(2px) scale(.97); transition-duration: 40ms;
+}
+.btn:active { box-shadow: inset 0 2px 6px rgba(0,0,0,.3); }
+/* glowing border on hover: crimson, a little brighter on the dark sections */
+.btn:hover { box-shadow: 0 0 0 1px rgba(194,29,46,.55), 0 0 16px rgba(194,29,46,.25); }
+.folder-sec .btn:hover, .creator .btn:hover { box-shadow: 0 0 0 1px rgba(224,70,90,.7), 0 0 18px rgba(224,70,90,.28); }
+/* subtle RGB split on the big type, once per hover */
+@keyframes rgb-split {
+  0%, 100% { text-shadow: none; }
+  25% { text-shadow: 2px 0 rgba(255,42,85,.55), -2px 0 rgba(139,138,133,.55); }
+  50% { text-shadow: -1px 0 rgba(255,42,85,.45), 1px 0 rgba(139,138,133,.45); }
+  75% { text-shadow: 1px 0 rgba(255,42,85,.3), -1px 0 rgba(139,138,133,.3); }
+}
+.brand:hover, .giant:hover, .sec-title:hover, .foot h2:hover, .facts-head h2:hover { animation: rgb-split .42s steps(4) 1; }
+/* status: a live dot beside "looking for a co-op" */
+.corner.tr::before { content: ""; position: absolute; right: calc(100% + 12px); top: .62em; width: 7px; height: 7px; border-radius: 50%;
+  background: var(--sig); animation: ping 1.8s ease-out infinite; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(224,70,90,.6); } 80%, 100% { box-shadow: 0 0 0 9px rgba(224,70,90,0); } }
+
+/* sound switch + volume */
+.tools { justify-self: end; display: flex; align-items: center; gap: 10px; }
+.snd { position: relative; color: var(--ink); transition: color .3s; }
+.topbar.on-dark .snd { color: #fff; }
+.snd-switch { display: flex; align-items: center; gap: 8px; padding: 5px 6px 5px 11px; border-radius: 999px; border: 1px solid currentColor;
+  background: transparent; color: inherit; font: 500 11px var(--code); letter-spacing: .06em; cursor: pointer; transition: transform .2s var(--ease-out); }
+.snd-switch .knob { position: relative; width: 26px; height: 14px; border-radius: 999px; background: rgba(127,127,127,.35); transition: background .2s; }
+.snd-switch .knob::after { content: ""; position: absolute; top: 2px; left: 2px; width: 10px; height: 10px; border-radius: 50%; background: currentColor; transition: translate .22s var(--ease-out), background .2s; }
+.snd-switch[aria-checked="true"] .knob { background: rgba(224,70,90,.3); }
+.snd-switch[aria-checked="true"] .knob::after { translate: 12px 0; background: var(--sig); box-shadow: 0 0 8px var(--sig); }
+.snd-pop { position: absolute; right: 0; top: calc(100% + 10px); display: flex; align-items: center; gap: 10px; padding: 10px 12px; white-space: nowrap;
+  background: var(--grid), var(--term-bg); color: #d9d8d4; border: 1px solid rgba(224,70,90,.4); border-radius: 6px; font: 11px var(--code);
+  opacity: 0; visibility: hidden; translate: 0 -4px; transition: opacity .15s, translate .2s var(--ease-out), visibility .15s; }
+.snd-pop::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; height: 12px; }
+.snd:hover .snd-pop, .snd:focus-within .snd-pop { opacity: 1; visibility: visible; translate: 0 0; }
+.snd-pop input { width: 110px; accent-color: var(--sig); vertical-align: middle; }
+.snd-pop output { min-width: 3.2em; text-align: right; color: var(--sig); }
+@media (max-width: 640px) { .snd-switch .lbl { display: none; } .snd-switch { padding: 5px; } .tools { gap: 6px; } }
+
+/* terminal tooltip */
+.tip { position: fixed; left: 0; top: 0; z-index: 120; pointer-events: none; padding: 6px 10px; border-radius: 4px; white-space: nowrap;
+  background: var(--term-bg); color: #d9d8d4; border: 1px solid rgba(224,70,90,.45); font: 12px/1.4 var(--code);
+  box-shadow: 0 6px 18px rgba(0,0,0,.25), 0 0 10px rgba(224,70,90,.12); opacity: 0; translate: 0 4px; transition: opacity .15s, translate .2s var(--ease-out); }
+.tip.on { opacity: 1; translate: 0 0; }
+.tip::before { content: "> "; color: var(--sig); }
+.tip::after { content: "▍"; margin-left: 2px; color: var(--sig); animation: blink 1s steps(1) infinite; }
+.tip.err { border-color: rgba(255,72,72,.6); }
+.tip.err::before { color: #ff6464; }
+
+/* digital cursor: four corner brackets, white with difference blending so it shows on light and dark */
+.cursor { position: fixed; left: 0; top: 0; z-index: 130; width: 30px; height: 30px; translate: -50% -50%; pointer-events: none; mix-blend-mode: difference;
+  --c: #fff; background:
+    linear-gradient(var(--c), var(--c)) 0 0 / 8px 1.5px, linear-gradient(var(--c), var(--c)) 0 0 / 1.5px 8px,
+    linear-gradient(var(--c), var(--c)) 100% 0 / 8px 1.5px, linear-gradient(var(--c), var(--c)) 100% 0 / 1.5px 8px,
+    linear-gradient(var(--c), var(--c)) 0 100% / 8px 1.5px, linear-gradient(var(--c), var(--c)) 0 100% / 1.5px 8px,
+    linear-gradient(var(--c), var(--c)) 100% 100% / 8px 1.5px, linear-gradient(var(--c), var(--c)) 100% 100% / 1.5px 8px;
+  background-repeat: no-repeat; transition: width .25s var(--ease-out), height .25s var(--ease-out), opacity .2s; }
+.cursor.hot { width: 46px; height: 46px; }
+.cursor.down { width: 22px; height: 22px; }
+.cursor.off { opacity: 0; }
+
+@media (prefers-reduced-motion: reduce) { .corner.tr::before { animation: none; } }
+/* phones: no brand, so the menu takes the left and the tools the right; labels never wrap */
+@media (max-width: 640px) {
+  .topbar { grid-template-columns: auto 1fr; gap: 8px; }
+  .pill a { white-space: nowrap; padding: 7px 10px; }
+  .lang button { padding: 6px 8px; }
+}
+
+/* top bar backing: once the page scrolls, a paper (or ink, over dark sections) band sits behind the menu so content
+   never runs into it; a hairline marks the edge (site.js toggles .scrolled) */
+.topbar::before { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: 0;
+  background: rgba(247, 246, 243, .86); backdrop-filter: blur(12px); border-bottom: 1px solid rgba(14, 14, 14, .08);
+  transition: opacity .3s, background-color .3s, border-color .3s; }
+.topbar.scrolled::before { opacity: 1; }
+.topbar.on-dark::before { background: rgba(14, 14, 14, .82); border-bottom-color: rgba(255, 255, 255, .08); }
+@media (max-width: 640px) { .topbar { height: 64px; } }
+
+/* phones: small controls keep their look but get a 44px-tall touch area */
+@media (pointer: coarse), (max-width: 640px) {
+  .links .mail a::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; translate: 0 -50%; }
+  .links .mail a { position: relative; }
+  .pill a::after, .lang button::after, .snd-switch::after, .links .copy::after, .filters button::after { content: ""; position: absolute; left: -3px; right: -3px; top: 50%; height: 44px; translate: 0 -50%; }
+  .lang button, .snd-switch, .links .copy, .filters button { position: relative; }
+  /* the sound switch, TH and EN sit side by side: each gets a 44px-wide target centred on it, spaced so the targets meet without overlapping */
+  .lang button::after, .snd-switch::after { left: min(-3px, calc(50% - 22px)); right: min(-3px, calc(50% - 22px)); }
+  .lang { gap: 9px; }
+  .tools { gap: 8px; }
+}
+
+/* lining figures everywhere: Cormorant defaults to old-style figures that read like lower-case (062-402-1756, ปี 3).
+   Every `font:` shorthand resets font-variant-numeric, so this has to be forced; small mono labels keep tabular figures */
+*, *::before, *::after { font-variant-numeric: lining-nums !important; }
+.mono, .mono * { font-variant-numeric: lining-nums tabular-nums !important; }
+
+/* set by site.js: a Thai line or list in Anuphan throughout. Anuphan runs larger than Cormorant at the same size,
+   so its x-height is matched to Cormorant's */
+.th-sans, .th-sans * { font-family: var(--sans) !important; font-size-adjust: .5; letter-spacing: 0; }
+
+/* keyboard focus in the brand colours instead of the browser's orange ring: crimson on paper, white on dark sections */
+:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+:focus:not(:focus-visible) { outline: none; }
+[data-tone="dark"] :focus-visible, .folder-sec :focus-visible, .topbar.on-dark :focus-visible, .lb :focus-visible { outline-color: #f7f6f3; }
+
+/* arrows such as ↗ must stay text: iOS otherwise draws them as blue emoji (the HTML also adds U+FE0E after each) */
+body { font-variant-emoji: text; }
+
+/* a Thai name kept whole: lines may break only between its words (the browser split สุร / นารี) */
+.nw { white-space: nowrap; }

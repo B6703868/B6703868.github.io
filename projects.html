@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<script>matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.add("pt-in")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects | Chophaka Choknak</title>
+<meta name="description" content="Portfolio of Chophaka Choknak, applying for a Fullstack Developer Intern co-op.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Anuphan:wght@300..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=26">
+<style>
+  body { background: var(--paper); }
+  .wall { position: relative; height: max(100vh, 720px); overflow: hidden; background: var(--paper) var(--noise); }
+
+  /* ---------- left: the selected project ---------- */
+  .panel {
+    position: absolute; z-index: 10; left: clamp(20px, 7vw, 120px); top: 118px; bottom: 40px; width: min(430px, 36vw);
+    display: flex; flex-direction: column;
+  }
+  .count-row { display: flex; align-items: center; gap: 12px; }
+  .count-row .num { font: 500 12px var(--mono); letter-spacing: .1em; background: var(--ink); color: var(--paper-2); padding: 4px 9px; border-radius: 4px; }
+  .panel h1 { margin: 14px 0 0; font: 600 clamp(54px, 6.4vw, 96px)/.86 var(--display); letter-spacing: -.02em; text-transform: uppercase; }
+  .panel h1 .script { display: block; text-transform: none; font-size: .62em; color: var(--red); letter-spacing: 0; line-height: 1.35; margin: 0 0 .05em .1em; }
+  .filters { display: flex; gap: 6px; margin: 22px 0 0; }
+  .filters button { font: 500 12.5px var(--body); padding: 5px 14px; border-radius: 999px; border: 1px solid var(--ink); background: transparent; cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: var(--paper-2); }
+  .rule { width: 56px; height: 1px; background: var(--ink); margin: 26px 0 22px; opacity: .4; }
+  .detail { flex: 1; min-height: 0; overflow: auto; padding-right: 8px; scrollbar-width: thin; }
+  .detail .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--mute); }
+  .detail .meta .cat { color: var(--red); }
+  .detail h2 { margin: 8px 0 12px; font: 600 clamp(24px, 2.1vw, 31px)/1.3 var(--display); letter-spacing: -.01em; }
+  .detail ul { margin: 0 0 16px; padding: 0; list-style: none; display: grid; gap: 7px; }
+  .detail li { position: relative; padding-left: 18px; font-size: 14.5px; line-height: 1.55; }
+  .detail li::before { content: ""; position: absolute; left: 0; top: .62em; width: 7px; height: 7px; background: var(--red); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  .tech { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 18px; }
+  .tech span { padding: 1px 10px; border: 1px solid var(--ink); border-radius: 999px; font: 400 12.5px var(--body); }
+  .detail .fade { animation: in .45s ease both; }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } }
+  .pager { display: flex; align-items: center; gap: 8px; padding-top: 16px; }
+  .pager .btn { padding: 8px 18px; font-size: 13px; cursor: pointer; }   /* min-height 44px comes from .btn */
+  .pager .of { margin-left: auto; color: var(--mute); }
+  .pager { flex-wrap: wrap; }
+  /* desktop: the panel grows with its text instead of hiding the last bullets in an inner scroll box;
+     the wall grows with it and the page scrolls (grid view keeps its fixed panel) */
+  @media (min-width: 821px) {
+    .wall:not(.grid) { height: auto; min-height: max(100vh, 720px); }
+    .wall:not(.grid) .panel { position: relative; left: auto; top: auto; bottom: auto; min-height: max(100vh, 720px); box-sizing: border-box;
+      margin-left: clamp(20px, 7vw, 120px); padding: 118px 0 40px; }
+    .wall:not(.grid) .detail { flex: none; overflow: visible; }
+    .wall:not(.grid) .pager { margin-top: auto; }
+  }
+  #plink:empty { display: none; }
+
+  /* ---------- right: cards clipped onto a washing line in 3D ---------- */
+  .scene { position: absolute; z-index: 1; top: 0; bottom: 0; right: 0; left: calc(min(430px, 36vw) + clamp(20px, 7vw, 120px) + 30px); overflow: hidden; perspective: 1700px; perspective-origin: 40% 40%; }
+  .scene { touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+  .scene.dragging, .scene.dragging .hang { cursor: grabbing; }
+  .rig { position: absolute; left: 0; top: 0; transform-style: preserve-3d; transform-origin: 0 0; transition: transform 1s cubic-bezier(.22,.8,.2,1); }
+  .rope { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+  .rope path { fill: none; stroke: #3b3b3b; stroke-width: 1.6; }
+  .hang { position: absolute; width: 300px; transform-origin: 50% -6px; animation: sway 5s ease-in-out infinite alternate; cursor: pointer; }
+  .hang:nth-child(odd) { animation-duration: 6.2s; animation-direction: alternate-reverse; }
+  /* translateZ(2px) lifts the cards off the rope's plane: coplanar layers in the 3D rig flicker in Safari */
+  @keyframes sway { from { transform: translateX(-50%) translateZ(2px) rotate(-1.6deg); } to { transform: translateX(-50%) translateZ(2px) rotate(1.6deg); } }
+  .card {
+    background: #fff; padding: 10px 10px 0; box-shadow: 0 14px 30px rgba(0,0,0,.16), 0 2px 4px rgba(0,0,0,.08);
+    transition: transform .5s cubic-bezier(.2,.8,.2,1), filter .5s, opacity .5s; filter: grayscale(1); opacity: .82;
+  }
+  .card .shot { aspect-ratio: 4/3; overflow: hidden; background: #e6e5e1; }
+  .card .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .card .shot.type { display: grid; align-content: end; padding: 18px; background: var(--ink); color: var(--paper-2); }
+  .card .shot.type b { font: 600 30px/1.3 var(--display); letter-spacing: -.02em; }
+  .card .shot.type i { font: 400 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; font-style: normal; color: #9b9b9b; margin-top: 10px; }
+  .card .cap { display: flex; justify-content: space-between; gap: 10px; padding: 9px 2px 10px; font: 500 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+  .card .cap span:last-child { color: var(--mute); }
+  /* scale only: .hang is flat, so translateZ never showed in Chrome, but iOS Safari still depth-sorted it
+     in front of the clip and the clip blinked away during the slide */
+  .hang.on .card { filter: none; opacity: 1; transform: scale(1.06); box-shadow: 0 30px 60px rgba(0,0,0,.22); }
+  .hang:hover .card { opacity: 1; }
+  /* a small metal bulldog clip */
+  .clip { position: absolute; left: 50%; top: -31px; width: 50px; height: 50px; transform: translateX(-50%); z-index: 2;
+    background: url(img/clip.png) center / contain no-repeat; filter: drop-shadow(0 3px 3px rgba(0,0,0,.28)); }
+
+  .view { position: absolute; z-index: 12; top: 86px; left: 50%; transform: translateX(-50%); display: flex; padding: 3px; gap: 2px; border-radius: 10px; background: rgba(255,255,255,.7); border: 1px solid #cfcdc7; }
+  .view button { width: 36px; height: 30px; border: 0; border-radius: 7px; background: transparent; cursor: pointer; font-size: 14px; }
+  .view button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .scroll-hint { position: absolute; z-index: 10; right: 4%; bottom: 28px; color: var(--mute); }
+
+  /* grid view: same cards, laid flat */
+  .wall.grid { height: auto; overflow: visible; }
+  .wall.grid .scene { position: relative; left: 0; overflow: visible; perspective: none; padding: 150px 6% 80px calc(min(430px, 36vw) + clamp(20px, 7vw, 120px) + 50px); }
+  .wall.grid .rig { position: static; transform: none !important; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 34px 26px; width: auto !important; height: auto !important; }
+  .wall.grid .rope { display: none; }
+  .wall.grid .hang { position: relative; left: auto !important; top: auto !important; width: auto; animation: none; transform: rotate(var(--tilt, 0deg)); }
+  .wall.grid .panel { position: fixed; }
+  .wall.grid .scroll-hint { display: none; }
+
+  /* ---------- earlier work ---------- */
+  .more { position: relative; overflow: hidden; background: var(--paper-2); padding: 90px 6% 100px; }
+  .more-grid { position: relative; z-index: 1; }
+  .deco { position: absolute; pointer-events: none; user-select: none; height: auto; }
+  .more .deco.typewriter { right: 3%; bottom: -30px; width: 230px; transform: rotate(-10deg); opacity: .95; }
+  .more .deco.phone { left: -40px; bottom: -60px; width: 220px; transform: rotate(14deg); }
+  .more .deco.ast { left: 48%; top: 46px; width: 30px; transform: rotate(14deg); }
+  @media (max-width: 820px) { .more .deco.typewriter, .more .deco.phone { display: none; } }
+  .more-grid { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; }
+  .more h2 { margin: 0 0 18px; font: 500 clamp(36px, 4.2vw, 56px)/1.3 var(--display); }
+  .more ol { margin: 0; padding: 0; list-style: none; counter-reset: n; }
+  .more li { counter-increment: n; display: flex; gap: 18px; padding: 14px 0; border-bottom: 1px solid #d3d1cb; font: 500 19px/1.45 var(--display); }
+  .more li::before { content: counter(n, decimal-leading-zero); font: 400 11px var(--mono); color: var(--red); padding-top: 5px; }
+
+  /* ---------- content creator: dark section, big numbers ---------- */
+  .creator { position: relative; overflow: hidden; background: #121212; color: #eee; padding: 120px 6% 120px; }
+  .creator::before { content: ""; position: absolute; left: 30%; top: 40%; width: 900px; height: 600px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255,255,255,.09), transparent); pointer-events: none; }
+  .creator-in { position: relative; max-width: 1180px; margin: 0 auto; }
+  .dark-pill { display: inline-block; padding: 10px 26px; border-radius: 999px; background: #3a3a3a; font: 600 12px var(--body); letter-spacing: .16em; text-transform: uppercase; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 44px 0 40px; border-top: 1px solid #333; }
+  .stats div { padding: 26px 0 0; border-right: 1px solid #333; padding-left: 22px; }
+  .stats div:first-child { padding-left: 0; }
+  .stats div:last-child { border-right: 0; }
+  .stats b { display: block; font: 500 clamp(64px, 8vw, 120px)/1 var(--display); letter-spacing: -.02em; }
+  .stats div:nth-child(2) b { color: #e0465a; }
+  .stats span { display: block; margin-top: 12px; color: #9a9a9a; }
+  .creator-row { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 6vw, 90px); align-items: start; }
+  .creator-row p { margin: 0 0 26px; font-size: 16px; color: #cfcfcf; max-width: 34em; }
+  .creator .btn { border-color: #eee; color: #eee; }
+  .creator .btn:hover { background: #eee; color: #111; }
+  .brands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .brands figure { margin: 0; transition: transform .35s; }
+  .brands figure:hover { transform: translateY(-4px) rotate(-2deg); }
+  .brands figure { cursor: pointer; }
+  .brands .logo { display: block; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #fff; filter: grayscale(1); opacity: .85; transition: filter .35s, opacity .35s; }
+  .brands figure:hover .logo, .brands figure.on .logo { filter: none; opacity: 1; }   /* real brand colours on hover, or tap/click to keep them */
+  .brands img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .brands figcaption { margin-top: 10px; text-align: center; color: #8a8a8a; }
+  .creator .deco.spark { right: 6%; top: 70px; width: 64px; transform: rotate(10deg); }
+
+  .deco.inv { filter: invert(1); }
+  @media (max-width: 820px) {
+    .creator-row { grid-template-columns: 1fr; }
+    .stats div { padding: 18px 0 0 12px; }   /* keep the three numbers on one row, just smaller */
+    .stats b { font-size: clamp(34px, 10.5vw, 64px); }
+    .stats span { margin-top: 8px; font-size: 10px; letter-spacing: .1em; }
+    .brands { grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 440px; }   /* one row of small logos, as on the home page */
+    .brands figcaption { margin-top: 7px; letter-spacing: .04em; }
+  }
+
+  @media (max-width: 820px) {
+    .wall { height: auto; overflow: visible; }
+    .panel { position: relative; left: auto; top: auto; width: auto; padding: 110px 20px 10px; }
+    .detail { overflow: visible; }
+    .scene { position: relative; left: 0; height: 480px; }
+    .view, .scroll-hint { display: none; }
+    .more-grid { grid-template-columns: 1fr; }
+  }
+  /* screenshots in the detail panel */
+  .thumbs { display: flex; align-items: center; gap: 8px; margin: 0 0 16px; }
+  .thumbs button { width: 64px; height: 46px; padding: 0; border: 1px solid #cfcdc7; border-radius: 6px; overflow: hidden; background: #fff; cursor: zoom-in; transition: transform .25s var(--ease-out), border-color .25s; }
+  .thumbs button:hover, .thumbs button:focus-visible { transform: translateY(-2px); border-color: var(--red); }
+  .thumbs img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .thumbs .mono { margin-left: 4px; color: var(--mute); font-size: 11px; }
+  .hang.on { cursor: zoom-in; }
+  /* picture viewer */
+  html.lb-open { overflow: hidden; }
+  .lb { position: fixed; inset: 0; z-index: 140; display: grid; place-items: center; padding: 70px 80px 40px; background: rgba(14,14,14,.9); backdrop-filter: blur(6px); opacity: 0; transition: opacity .22s; }
+  .lb[hidden] { display: none; }   /* display: grid above would otherwise keep the invisible viewer over the page */
+  .lb.in { opacity: 1; }
+  .lb figure { margin: 0; display: grid; gap: 12px; justify-items: center; max-width: 100%; max-height: 100%; }
+  .lb img { max-width: min(1100px, 100%); max-height: calc(100vh - 150px); object-fit: contain; border-radius: 10px; background: #fff; box-shadow: 0 30px 80px rgba(0,0,0,.5); }
+  .lb figcaption { color: #bdbbb5; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+  .lb-close { position: absolute; top: 18px; right: 22px; display: flex; align-items: center; gap: 8px; padding: 8px 16px 8px 10px; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; background: transparent; color: #fff; font: 500 13px var(--body); cursor: pointer; transition: background .2s, border-color .2s; }
+  .lb-close .x { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: var(--ink); font-size: 12px; }
+  .lb-close:hover, .lb-close:focus-visible { background: var(--red); border-color: var(--red); }
+  .lb-nav { position: absolute; top: 50%; translate: 0 -50%; width: 48px; height: 48px; border: 1px solid rgba(255,255,255,.4); border-radius: 50%; background: rgba(14,14,14,.5); color: #fff; font-size: 26px; line-height: 1; cursor: pointer; transition: background .2s, border-color .2s; }
+  .lb-nav:hover, .lb-nav:focus-visible { background: var(--red); border-color: var(--red); }
+  .lb-nav.prev { left: 20px; } .lb-nav.next { right: 20px; }
+  .lb.single .lb-nav { display: none; }
+  @media (max-width: 640px) {
+    .lb { padding: 64px 12px 84px; }
+    .lb img { max-height: calc(100vh - 190px); }
+    .lb-nav { top: auto; bottom: 18px; translate: none; }
+    .lb-nav.prev { left: calc(50% - 60px); } .lb-nav.next { right: calc(50% - 60px); }
+    .lb-close { top: 12px; right: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">CHOPHAKA CHOKNAK</a>
+  <nav class="pill" aria-label="Main">
+    <span class="capsule ind" aria-hidden="true"></span>
+    <a data-key="projects" href="projects.html" aria-current="page" data-th="โปรเจกต์" data-en="Projects">โปรเจกต์</a>
+    <a data-key="home" href="index.html" data-th="หน้าแรก" data-en="Home">หน้าแรก</a>
+    <a data-key="about" href="index.html#about" data-th="เกี่ยวกับ" data-en="About">เกี่ยวกับ</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-lang="th" aria-pressed="true">TH</button><button data-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<main>
+  <section class="wall" id="wall">
+    <div class="view" role="group" aria-label="View">
+      <button data-view="line" aria-pressed="true" title="Line">⌇</button>
+      <button data-view="grid" aria-pressed="false" title="Grid">▦</button>
+    </div>
+
+    <aside class="panel">
+      <div class="count-row"><span class="capsule sm"></span><span class="mono" id="total"></span></div>
+      <h1><span class="script" data-th="ของฉัน" data-en="my">ของฉัน</span>Projects</h1>
+      <div class="filters" role="group" aria-label="Filter">
+        <button data-f="all" aria-pressed="true" data-th="ทั้งหมด" data-en="All">ทั้งหมด</button>
+        <button data-f="web" aria-pressed="false" data-th="เว็บ" data-en="Web">เว็บ</button>
+        <button data-f="app" aria-pressed="false" data-th="แอปมือถือ" data-en="Mobile apps">แอปมือถือ</button>
+      </div>
+      <div class="rule"></div>
+      <div class="detail" id="detail" aria-live="polite"></div>
+      <div class="pager">
+        <button class="btn ghost" id="prev" data-th="ก่อนหน้า" data-en="Previous">ก่อนหน้า</button>
+        <button class="btn dark" id="next" data-th="ถัดไป" data-en="Next">ถัดไป</button>
+        <span id="plink"></span>
+        <span class="of mono" id="of"></span>
+      </div>
+    </aside>
+
+    <div class="scene" id="scene">
+      <div class="rig" id="rig"><svg class="rope" id="rope"><path id="ropePath"/></svg></div>
+    </div>
+    <p class="scroll-hint mono" data-th="เลื่อนลูกกลิ้ง หรือคลิกการ์ด" data-en="Scroll, or click a card">เลื่อนลูกกลิ้ง หรือคลิกการ์ด</p>
+  </section>
+
+  <section class="more">
+    <img class="deco typewriter" src="img/deco/typewriter.png" alt="" aria-hidden="true">
+    <img class="deco phone" src="img/deco/phone.png" alt="" aria-hidden="true">
+    <img class="deco ast" src="img/deco/asterisk-block.png" alt="" aria-hidden="true">
+    <div class="more-grid">
+      <div>
+        <h2 data-th="โปรเจกต์ปี 1–2" data-en="Earlier projects (years 1–2)">โปรเจกต์ปี 1–2</h2>
+        <ol>
+          <li data-th="เว็บ WordPress คลินิกเสริมความงาม + แดชบอร์ด" data-en="WordPress site for a beauty clinic + dashboard"></li>
+          <li data-th="เว็บจองโรงแรมและกิจกรรมท่องเที่ยว (UX/UI ด้วย Canva)" data-en="Hotel and activity booking site (UX/UI in Canva)"></li>
+          <li data-th="เว็บต้นแบบ Chanel แบบ responsive (HTML/CSS)" data-en="Responsive Chanel-style website (HTML/CSS)"></li>
+        </ol>
+      </div>
+      <div>
+        <h2 data-th="อบรมและใบรับรอง" data-en="Training and certificates">อบรมและใบรับรอง</h2>
+        <ol>
+          <li>SUT Certified Intermediate: iOS</li>
+          <li>SUT Certified Intermediate: Scripting</li>
+          <li>SUT Certified Intermediate: Database</li>
+          <li>SUT Certified Intermediate: User Interface</li>
+          <li>SUT Certified Intermediate: Data Science</li>
+          <li data-th="BOI-STEM++ ระบบอัตโนมัติด้วย AI (ต.ค. 2569)" data-en="BOI-STEM++ AI automation (Oct 2026)"></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+  <!-- CONTENT CREATOR -->
+  <section class="creator" data-tone="dark">
+    <img class="deco spark inv" src="img/deco/sparkle.png" alt="" aria-hidden="true">
+    <div class="creator-in">
+      <span class="dark-pill">Content Creator</span>
+      <div class="stats">
+        <div><b>23.1K</b><span class="mono" data-th="ผู้ติดตาม" data-en="followers">ผู้ติดตาม</span></div>
+        <div><b>3.5M</b><span class="mono" data-th="ไลก์" data-en="likes">ไลก์</span></div>
+        <div><b>2.8M</b><span class="mono" data-th="วิวสูงสุด" data-en="top views">วิวสูงสุด</span></div>
+      </div>
+      <div class="creator-row">
+        <div>
+          <p data-th="TikTok @gloryfortunee สายรีวิวและแกะกล่อง วางแผน ถ่ายทำ และตัดต่อเองด้วย CapCut แบรนด์ที่เคยว่าจ้างผลิตคอนเทนต์ เช่น Huawei, Mistine, Skintific, La Glace"
+             data-en="TikTok @gloryfortunee: unboxing and cute reviews. I plan, shoot and edit everything in CapCut. Brands that have hired me include Huawei, Mistine, Skintific and La Glace."></p>
+          <a class="btn" href="https://www.tiktok.com/@gloryfortunee" target="_blank" rel="noopener"><span>TikTok @gloryfortunee</span><span class="arrow">↗︎</span></a>
+        </div>
+        <div>
+          <div class="brands">
+            <figure><span class="logo"><img src="assets/images/brands/huawei.jpg" alt="" loading="lazy"></span><figcaption class="mono">Huawei</figcaption></figure>
+            <figure><span class="logo"><img src="assets/images/brands/mistine.jpg" alt="" loading="lazy"></span><figcaption class="mono">Mistine</figcaption></figure>
+            <figure><span class="logo"><img src="assets/images/brands/skintific.jpg" alt="" loading="lazy"></span><figcaption class="mono">Skintific</figcaption></figure>
+            <figure><span class="logo"><img src="assets/images/brands/laglace.jpg" alt="" loading="lazy"></span><figcaption class="mono">La Glace</figcaption></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script type="module">
+import { lang } from './site.js?v=22';
+let L = lang;
+
+/* all text copied verbatim from content/portfolio-content.md — do not invent numbers */
+const P = [
+  { id: 'baanmeow', cat: 'web', img: 'baanmeow-home.jpg', gallery: ['baanmeow-home.jpg', 'baanmeow-rooms.jpg'],
+    short: ['บ้านเหมียว', 'Baan Meow'],
+    title: ['บ้านเหมียว ออฟฟิศ AI สำหรับครีเอเตอร์ TikTok affiliate', 'Baan Meow, an AI office for TikTok affiliate creators'],
+    period: ['ธ.ค. 2569 · โปรเจกต์ส่วนตัว กำลังพัฒนา', 'Dec 2026 · personal project, in progress'],
+    points: [
+      ['แดชบอร์ดสไตล์เกมเลี้ยงแมว แบ่ง 6 ห้องตามงาน: สินค้า, คิวถ่ายและบท, สถิติและเวลาโพสต์, แผนงาน, รายรับรายจ่าย, ดีลแบรนด์และงานรับตัด', 'A cat-raising game dashboard with 6 rooms: products, shoot queue and scripts, stats and post times, planning, money, brand deals and editing jobs'],
+      ['AI ในหน้าเว็บอ่านบรีฟแบรนด์และแคปหน้าจอ แล้วกรอกข้อมูล เขียนบท และวางแผนตัดต่อให้', 'In-page AI reads brand briefs and screenshots, then fills in the data, drafts scripts and plans the edit'],
+      ['ทีม AI อัตโนมัติ 10 ทีมทำงานตามรอบเวลา เช่น สรุปงานตอนเช้า วางแผนรายวัน และนำเข้าไฟล์จาก Google Drive โดย AI แค่ร่าง ไม่โพสต์เอง', '10 scheduled AI agents, e.g. a morning brief, daily planning and Google Drive imports; they only draft and never post'],
+      ['นำเข้า Excel คำสั่งซื้อ affiliate แล้วคิดค่าคอมต่อคลิปและต่อ 1,000 วิว เพื่อเลือกคลิปที่ควรทำภาค 2', 'Imports affiliate order spreadsheets to work out commission per clip and per 1,000 views, to pick which clips deserve a sequel'],
+      ['พัฒนาร่วมกับ AI (Claude): ฉันเป็นเจ้าของโจทย์ ออกแบบ flow และฟีเจอร์ และทดสอบกับข้อมูลช่องตัวเอง · รูปและเดโมใช้ข้อมูลตัวอย่าง เดโมไม่มี AI', 'Built together with AI (Claude): I own the problem, designed the flows and features, and test it on my own channel’s data · screenshots and demo use sample data; the demo has no AI'],
+    ],
+    tech: 'HTML · CSS · JavaScript · JSON document database · Claude AI · Metricool · Google Drive · Playwright',
+    link: ['https://baanmeow-demo.netlify.app', 'เปิดเดโม ↗︎', 'Open the demo ↗︎'] },   // demo link ONLY
+  { id: 'merry', cat: 'web', img: 'merry-decorate.jpg', gallery: ['merry-decorate.jpg', 'merry-send.jpg'],
+    short: ['Merry Letters', 'Merry Letters'],
+    title: ['Merry Letters การ์ดคริสต์มาสที่แต่งเองแล้วส่งเป็นลิงก์', 'Merry Letters, a decorate-your-own Christmas card you send as a link'],
+    period: ['ธ.ค. 2569 · โปรเจกต์ส่วนตัว', 'Dec 2026 · personal project'],
+    points: [
+      ['แต่งต้นคริสต์มาสบนการ์ด: ต้นไม้ 9 แบบ ของตกแต่ง 39 ชิ้น ลาก หมุน ย่อขยาย กลับด้าน และย้อนกลับได้', 'Decorate a tree on the card: 9 trees and 39 decorations to drag, rotate, resize, flip and undo'],
+      ['ใช้ได้ทั้งมือถือและคอม: จีบสองนิ้วเพื่อซูม แตะสองครั้ง หรือหมุนชิ้นงานด้วยลูกกลิ้งเมาส์', 'Works on phone and desktop: pinch to zoom, double-tap, or rotate pieces with the mouse wheel'],
+      ['ส่งเป็นลิงก์ได้โดยไม่ต้องมีฐานข้อมูล ข้อมูลการ์ดอยู่ในลิงก์ เพื่อนเปิดแล้วเห็นซองจดหมายเปิดออกพร้อมเพลง', 'Shares as a link with no database: the card data lives in the URL, and the friend sees an envelope open with music'],
+      ['บันทึกการ์ดเป็นวิดีโอด้วย Canvas + MediaRecorder และเล่นเพลง เสียงกระดิ่ง ด้วย Web Audio API', 'Saves the card as a video with Canvas and MediaRecorder; music and bell sounds play through the Web Audio API'],
+      // the "built with AI" line is left out until it is confirmed
+    ],
+    tech: 'HTML · CSS · JavaScript · Canvas · MediaRecorder · Web Audio API · Netlify',
+    link: ['https://merry-letters-12052338.netlify.app', 'เปิดเว็บจริง ↗︎', 'Open the live site ↗︎'] },
+  { id: 'tayrasi', cat: 'web', img: 'tayrasi-result.jpg', gallery: ['tayrasi-result.jpg', 'tayrasi-stars.jpg'],
+    short: ['ทายราศีของคุณ', 'Tayrasi'],
+    title: ['ทายราศีของคุณ เว็บทายราศีจากนิสัย', 'Tayrasi, a web app that guesses your zodiac sign from your personality'],
+    period: ['พ.ย. 2569 · โปรเจกต์ส่วนตัว', 'Nov 2026 · personal project'],
+    points: [
+      ['แบบทดสอบนิสัย 20 ข้อ ตอบได้ 5 ระดับ แล้วคิดคะแนนเทียบ 12 ราศี โชว์ 3 อันดับพร้อมความน่าจะเป็น', 'A 20-question personality quiz on a 5-point scale, scored against all 12 signs and shown as a top 3 with probabilities'],
+      ['หน้า “ดาวย้าย & สายมู” คำนวณตำแหน่งดาวจริงด้วย astronomy-engine และบอกดาวย้าย ดาวถอย ล่วงหน้า 90 วัน', 'A “sky now” page that computes real planet positions with astronomy-engine and lists sign changes and retrogrades for the next 90 days'],
+      ['วัดความแม่นด้วยการจำลอง: ทายถูกอันดับ 1 ราว 29% และติด 3 อันดับแรกราว 58% (เดาสุ่มได้ 8% และ 25%)', 'Measured accuracy by simulation: about 29% right on the first guess and 58% in the top 3 (random guessing: 8% and 25%)'],
+      ['ทำรูปผลลัพธ์ลงสตอรี่ได้ และสร้างเสียงประกอบสดด้วย Web Audio API ไม่ใช้ไฟล์เสียง', 'Makes a story-sized result image and plays sound effects synthesised live with the Web Audio API, no audio files'],
+      ['พัฒนาร่วมกับ AI (Claude): ฉันคิดไอเดีย ออกแบบประสบการณ์ ทดสอบ และปรับตามที่ผู้เล่นติ', 'Built together with AI (Claude): I came up with the idea, designed the experience, tested it and iterated on player feedback'],
+    ],
+    tech: 'HTML · CSS · JavaScript · astronomy-engine · Web Audio API · Netlify',
+    link: ['https://tayrasi-khongkhun.netlify.app', 'เปิดเว็บจริง ↗︎', 'Open the live site ↗︎'] },
+  { id: 'wanwan', cat: 'web', img: 'wanwan-genome.jpg', gallery: ['wanwan-genome.jpg', 'wanwan-login.png'],
+    short: ['วนวรรณ', 'Wanwan'],
+    title: ['วนวรรณ ระบบซื้อขายและแลกเปลี่ยนหนังสือ', 'Wanwan, a book trading and exchange platform'],
+    period: ['ก.ค. – ต.ค. 2569', 'Jul – Oct 2026'],
+    points: [
+      ['พัฒนาครบวงจร: UX/UI, front-end, back-end, API และฐานข้อมูล', 'Built end to end: UX/UI, front end, back end, API and database'],
+      ['รองรับผู้ใช้ 3 บทบาท: ผู้ซื้อ ผู้ขาย แอดมิน ครอบคลุมซื้อ โพสต์ขาย และโพสต์แลกเปลี่ยน', '3 user roles (buyer, seller, admin) covering buying, selling and swapping books'],
+      ['ระบบเงินกลาง (escrow) แชต และ live chat กับแอดมิน', 'Escrow payments, chat and an admin live chat'],
+      ['ค้นหาหนังสือใกล้ฉันบนแผนที่ และบันทึกตำแหน่งผู้ลงขาย', '“Books near me” map search with saved seller locations'],
+      ['AI 3 ฟีเจอร์ผ่าน Gemini API: คุยกับหนังสือ, ค้นหาจากอารมณ์, ค้นหาจากสไตล์การดำเนินเรื่อง', '3 AI features via Gemini API: chat with a book, search by mood, search by story style'],
+    ],
+    tech: 'PHP · MySQL (Laragon) · Gemini API · Google Maps API' },
+  { id: 'mindspace', cat: 'app', img: 'mindspace-screens.jpg',
+    short: ['Mind Space', 'Mind Space'],
+    title: ['Mind Space แอปพื้นที่ปลอดภัยทางใจสำหรับนักศึกษา', 'Mind Space, a student mental-health app'],
+    period: ['Hackathon · ทีม 8 คน', 'Hackathon · team of 8'],
+    points: [
+      ['ออกแบบ UX/UI ต้นแบบ 6 หน้าจอด้วย Figma และนำเสนอในเวที Hackathon', 'Designed a 6-screen UX/UI prototype in Figma and presented it at the hackathon'],
+      ['วางแผนและพัฒนาระบบร่วมกับทีม วิเคราะห์ผู้ใช้ กำหนดฟีเจอร์ และวางแผนเทคโนโลยี', 'Planned and developed the system with the team: user research, features and tech plan'],
+    ],
+    tech: 'Figma · FastAPI · Firebase/AWS · NLP ภาษาไทย (แผน)' },
+  { id: 'expense', cat: 'app', img: null,
+    short: ['รายรับรายจ่าย', 'Expense tracker'],
+    title: ['แอปบันทึกรายรับรายจ่าย (iOS)', 'Expense tracker (iOS)'],
+    period: ['ก.พ. – มิ.ย. 2569', 'Feb – Jun 2026'],
+    points: [['ออกแบบ UX/UI และร่วมพัฒนา front-end ของแอปบันทึกรายรับรายจ่ายประจำวัน', 'Designed the UX/UI and co-built the front end of a daily income and expense app']],
+    tech: 'Swift' },
+  { id: 'findsut', cat: 'app', img: 'findsut-home.jpg',
+    short: ['หาของหาย', 'Lost and found'],
+    title: ['แอปหาของหายในมหาวิทยาลัย (iOS)', 'Campus lost and found (iOS)'],
+    period: ['ก.พ. – มิ.ย. 2569', 'Feb – Jun 2026'],
+    points: [
+      ['ร่วมออกแบบ UX/UI และพัฒนา front-end ด้วย Swift', 'Co-designed the UX/UI and built front-end features in Swift'],
+      ['ระบบค้นหาแบบ filter และระบบ login เพื่อช่วยนักศึกษาติดตามและแจ้งของหาย', 'Search filters and login so students can find and report lost items'],
+    ],
+    tech: 'Swift' },
+];
+const CAT = { web: ['เว็บ', 'Web'], app: ['แอปมือถือ', 'Mobile app'] };
+const k = () => (L === 'th' ? 0 : 1);
+const pad = n => String(n).padStart(2, '0');
+
+const wall = document.getElementById('wall'), rig = document.getElementById('rig'), scene = document.getElementById('scene');
+const ropePath = document.getElementById('ropePath'), rope = document.getElementById('rope');
+let list = P.slice(), cur = 0, filter = 'all';
+const STEP = 310, RISE = 95;
+const pin = i => ({ x: 160 + i * STEP, y: 120 + (list.length - 1 - i) * RISE });   // rope climbs to the right
+
+function build() {
+  rig.querySelectorAll('.hang').forEach(n => n.remove());
+  list.forEach((p, i) => {
+    const h = document.createElement('div');
+    h.className = 'hang'; h.dataset.i = i;
+    const { x, y } = pin(i);
+    h.style.left = x + 'px'; h.style.top = y + 'px';
+    h.style.setProperty('--tilt', (i % 2 ? 1.5 : -1.5) + 'deg');
+    h.style.animationDelay = (-i * 0.8) + 's';
+    const shot = p.img
+      ? `<div class="shot"><img src="assets/images/${p.img}" alt="" loading="lazy"></div>`
+      : `<div class="shot type"><b>${p.title[k()]}</b><i>${p.tech}</i></div>`;
+    h.innerHTML = `<span class="clip"></span><div class="card">${shot}<div class="cap"><span>${pad(P.indexOf(p) + 1)} — ${p.short[k()]}</span><span>${CAT[p.cat][k()]}</span></div></div>`;
+    h.addEventListener('click', () => { if (i !== cur) go(i); else openShots(0); });   // a second click on the chosen card opens its pictures
+    h.addEventListener('pointerenter', () => window.uiSound?.play('flip'));
+    rig.appendChild(h);
+  });
+  // rope: sag a little between neighbouring clips, run off both ends
+  const pts = list.map((_, i) => pin(i));
+  const first = { x: pts[0].x - 520, y: pts[0].y + 200 }, last = { x: pts.at(-1).x + 700, y: pts.at(-1).y - 220 };
+  const all = [first, ...pts, last];
+  let d = `M${all[0].x} ${all[0].y}`;
+  for (let i = 1; i < all.length; i++) {
+    const a = all[i - 1], b = all[i];
+    d += ` Q${(a.x + b.x) / 2} ${(a.y + b.y) / 2 + 34} ${b.x} ${b.y}`;
+  }
+  ropePath.setAttribute('d', d);
+  const w = last.x + 200, hgt = first.y + 400;
+  rope.setAttribute('width', w); rope.setAttribute('height', hgt);
+  rig.style.width = w + 'px'; rig.style.height = hgt + 'px';
+  document.getElementById('total').textContent = `${list.length} ${L === 'th' ? 'ชิ้น' : 'PROJECTS'}`;
+}
+
+function place(f = cur) {   // f may be fractional while a finger drags the line
+  if (wall.classList.contains('grid')) return;
+  const x = 160 + f * STEP, y = 120 + (list.length - 1 - f) * RISE;
+  const narrow = innerWidth < 820;
+  const sw = scene.clientWidth;
+  const cx = narrow ? sw * 0.5 : sw * 0.34, cy = narrow ? 120 : innerHeight * 0.34;
+  rig.style.transform = `translate(${cx}px, ${cy}px) rotateX(8deg) rotateY(-36deg) translate(${-x}px, ${-y}px)`;
+}
+
+function select(i) {
+  // phones stack the detail above the line; its height changes per project, which used to shove the line
+  // (and the page) up and down under the finger. Remember where the line sits and put it back afterwards.
+  const anchor = innerWidth < 820 && !wall.classList.contains('grid') ? scene.getBoundingClientRect().top : null;
+  cur = (i + list.length) % list.length;
+  rig.querySelectorAll('.hang').forEach(h => h.classList.toggle('on', +h.dataset.i === cur));
+  const p = list[cur], j = k();
+  const link = p.link ? `<a class="btn ghost" href="${p.link[0]}" target="_blank" rel="noopener">${p.link[1 + j]}</a>` : '';
+  document.getElementById('detail').innerHTML = `<div class="fade">
+    <div class="meta mono"><span class="cat">${CAT[p.cat][j]}</span><span>${p.period[j]}</span></div>
+    <h2>${p.title[j]}</h2>
+    ${shots(p).length ? `<div class="thumbs" role="list" aria-label="${j ? 'Screenshots' : 'ภาพหน้าจอ'}">${shots(p).map((s, n) => `<button type="button" role="listitem" data-n="${n}" aria-label="${j ? 'View picture' : 'ดูภาพที่'} ${n + 1}"><img src="assets/images/${s}" alt="" loading="lazy"></button>`).join('')}<span class="mono">${j ? 'click to view' : 'คลิกเพื่อดูภาพ'}</span></div>` : ''}
+    <ul>${p.points.map(t => `<li>${t[j]}</li>`).join('')}</ul>
+    <div class="tech">${p.tech.split(' · ').map(t => `<span>${t}</span>`).join('')}</div></div>`;
+  document.getElementById('plink').innerHTML = link;   // demo / repo link stays visible beside the pager, never scrolled away
+  document.querySelectorAll('#detail .thumbs button').forEach(b => b.addEventListener('click', () => openShots(+b.dataset.n)));
+  document.getElementById('of').textContent = `${pad(cur + 1)} / ${pad(list.length)}`;
+  history.replaceState(null, '', '#' + p.id);
+  if (anchor !== null && anchor < innerHeight) {
+    const shift = scene.getBoundingClientRect().top - anchor;
+    if (Math.abs(shift) > 0.5) scrollBy({ top: shift, behavior: 'instant' });
+  }
+  place();
+}
+
+// the visitor moved the line: rope glide + clip snap (sound.js); build/langchange/filter stay quiet
+const go = i => { window.uiSound?.play('slide'); select(i); };
+document.getElementById('prev').addEventListener('click', () => go(cur - 1));
+document.getElementById('next').addEventListener('click', () => go(cur + 1));
+addEventListener('keydown', e => { if (!lb.hidden) return; if (e.key === 'ArrowRight') go(cur + 1); if (e.key === 'ArrowLeft') go(cur - 1); });
+// drag the line with a finger (or the mouse): it follows live, then settles on the nearest card.
+// touch-action: pan-y on the scene keeps vertical swipes for page scrolling
+let drag = null, dragged = false;
+const PX = 230;                                    // on-screen px per card along the turned rope
+scene.addEventListener('pointerdown', e => {
+  if (wall.classList.contains('grid') || e.button > 0) return;
+  drag = { id: e.pointerId, x0: e.clientX, f0: cur, f: cur, live: false, t: performance.now(), vx: 0, lx: e.clientX };
+});
+scene.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x0;
+  if (!drag.live) {
+    if (Math.abs(dx) < 8) return;
+    drag.live = true; try { scene.setPointerCapture(e.pointerId); } catch {} rig.style.transition = 'none'; scene.classList.add('dragging');
+  }
+  const now = performance.now(), dt = Math.max(1, now - drag.t);
+  drag.vx = (e.clientX - drag.lx) / dt; drag.lx = e.clientX; drag.t = now;
+  drag.f = Math.max(-0.4, Math.min(list.length - 0.6, drag.f0 - dx / PX));
+  place(drag.f);
+});
+const endDrag = e => {
+  if (!drag || (e && e.pointerId !== drag.id)) return;
+  const d = drag; drag = null;
+  if (!d.live) return;
+  rig.style.transition = ''; scene.classList.remove('dragging');
+  dragged = true; setTimeout(() => { dragged = false; }, 0);
+  let t = Math.round(d.f - Math.max(-0.6, Math.min(0.6, d.vx * 0.35)));   // a quick flick carries on to the next card, never further
+  t = Math.max(0, Math.min(list.length - 1, t));
+  if (t !== cur) go(t); else place();
+};
+scene.addEventListener('pointerup', endDrag);
+scene.addEventListener('pointercancel', endDrag);
+scene.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); } }, true);   // the release is not a card click
+let wheelLock = 0;
+scene.addEventListener('wheel', e => {
+  if (wall.classList.contains('grid')) return;
+  e.preventDefault();
+  const now = performance.now(); if (now < wheelLock) return;
+  wheelLock = now + 550; go(cur + (e.deltaY + e.deltaX > 0 ? 1 : -1));
+}, { passive: false });
+addEventListener('resize', place);
+
+document.querySelectorAll('.filters button').forEach(b => b.addEventListener('click', () => {
+  filter = b.dataset.f;
+  document.querySelectorAll('.filters button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  list = filter === 'all' ? P.slice() : P.filter(p => p.cat === filter);
+  build(); select(0);
+}));
+document.querySelectorAll('.view button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.view button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  wall.classList.toggle('grid', b.dataset.view === 'grid');
+  place();
+}));
+document.addEventListener('langchange', e => { L = e.detail; build(); select(cur); if (!lb.hidden) showShot(); });
+
+// picture viewer: the chosen project's screenshots, full size, with previous / next and a close button
+function shots(p) { return p.gallery || (p.img ? [p.img] : []); }
+const lb = document.createElement('div');
+lb.className = 'lb'; lb.hidden = true;
+lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true');
+lb.innerHTML = `<button class="lb-close" type="button"><span class="x" aria-hidden="true">✕</span><span class="t"></span></button>
+  <figure><img alt=""><figcaption class="mono"></figcaption></figure>
+  <button class="lb-nav prev" type="button">‹</button><button class="lb-nav next" type="button">›</button>`;
+document.body.append(lb);
+let shotN = 0, lastFocus = null;
+function showShot() {
+  const p = list[cur], s = shots(p), j = k();
+  shotN = (shotN + s.length) % s.length;
+  const img = lb.querySelector('img');
+  img.src = `assets/images/${s[shotN]}`; img.alt = `${p.title[j]} (${shotN + 1}/${s.length})`;
+  lb.querySelector('figcaption').textContent = `${pad(shotN + 1)} / ${pad(s.length)} — ${p.short[j]}`;
+  lb.querySelector('.lb-close .t').textContent = j ? 'Close' : 'ปิด';
+  lb.querySelector('.lb-close').setAttribute('aria-label', j ? 'Close pictures' : 'ปิดภาพ');
+  lb.querySelector('.prev').setAttribute('aria-label', j ? 'Previous picture' : 'ภาพก่อนหน้า');
+  lb.querySelector('.next').setAttribute('aria-label', j ? 'Next picture' : 'ภาพถัดไป');
+  lb.setAttribute('aria-label', p.title[j]);
+  lb.classList.toggle('single', s.length < 2);
+  img.animate([{ opacity: 0, scale: .97 }, { opacity: 1, scale: 1 }], { duration: 280, easing: 'cubic-bezier(.16, 1, .3, 1)' });
+}
+function openShots(n) {
+  if (!shots(list[cur]).length) return;
+  shotN = n; lastFocus = document.activeElement;
+  lb.hidden = false; document.documentElement.classList.add('lb-open');
+  showShot(); window.uiSound?.play('pop');
+  requestAnimationFrame(() => lb.classList.add('in'));
+  lb.querySelector('.lb-close').focus({ focusVisible: false });   // focus for keyboards, without the red highlight on open
+}
+function closeShots() {
+  if (lb.hidden) return;
+  lb.classList.remove('in'); document.documentElement.classList.remove('lb-open');
+  setTimeout(() => { lb.hidden = true; }, 220);
+  lastFocus?.focus?.();
+}
+const step = d => { shotN += d; showShot(); window.uiSound?.play('flip'); };
+lb.querySelector('.lb-close').addEventListener('click', closeShots);
+lb.querySelector('.prev').addEventListener('click', () => step(-1));
+lb.querySelector('.next').addEventListener('click', () => step(1));
+lb.addEventListener('click', e => { if (e.target === lb) closeShots(); });          // click outside the picture
+lb.addEventListener('wheel', e => e.preventDefault(), { passive: false });          // the page behind stays put
+addEventListener('keydown', e => {
+  if (lb.hidden) return;
+  if (e.key === 'Escape') closeShots();
+  else if (e.key === 'ArrowRight') step(1);
+  else if (e.key === 'ArrowLeft') step(-1);
+  else if (e.key === 'Tab') {                                                      // keep focus inside the viewer
+    const f = [...lb.querySelectorAll('button')].filter(b => b.offsetParent);
+    const i = f.indexOf(document.activeElement);
+    if (e.shiftKey && i <= 0) { e.preventDefault(); f.at(-1).focus(); }
+    else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+  }
+});
+
+build();
+const start = list.findIndex(p => '#' + p.id === location.hash);
+select(start < 0 ? 0 : start);
+</script>
+<script type="module" src="./site.js?v=22"></script>
+<script>
+// brand logos: click (or tap on a phone) shows the real colours, click again to go back to grey
+document.querySelectorAll('.brands figure').forEach(f => f.addEventListener('click', () => f.classList.toggle('on')));
+</script>
+</body>
+</html>

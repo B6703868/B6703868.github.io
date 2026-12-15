@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<script>matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.add("pt-in")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Projects | Chophaka Choknak</title>
+<meta name="description" content="Portfolio of Chophaka Choknak, applying for a Fullstack Developer Intern co-op.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Anuphan:wght@300..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=26">
+<style>
+  body { background: var(--paper); }
+  .wall { position: relative; height: max(100vh, 720px); overflow: hidden; background: var(--paper); }
+  #gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 1; }
+  #gl.hover { cursor: pointer; }
+
+  /* ---------- left: the selected project ---------- */
+  .panel {
+    position: absolute; z-index: 10; left: clamp(20px, 7vw, 120px); top: 120px; width: min(420px, 34vw);
+    display: flex; flex-direction: column; max-height: calc(100% - 300px); pointer-events: none;
+  }
+  .panel > * { pointer-events: auto; }
+  .count-row { display: flex; align-items: center; gap: 12px; }
+  .count-row .num { font: 500 12px var(--mono); letter-spacing: .1em; background: var(--ink); color: var(--paper-2); padding: 4px 9px; border-radius: 4px; }
+  .panel h1 { margin: 14px 0 0; font: 600 clamp(54px, 6vw, 92px)/.86 var(--display); letter-spacing: -.02em; text-transform: uppercase; }
+  .panel h1 .script { display: block; text-transform: none; font-size: .62em; color: var(--red); letter-spacing: 0; margin: 0 0 -.12em .1em; }
+  .filters { display: flex; gap: 6px; margin: 20px 0 0; }
+  .filters button { font: 500 12.5px var(--body); padding: 5px 14px; border-radius: 999px; border: 1px solid var(--ink); background: transparent; cursor: pointer; }
+  .filters button[aria-pressed="true"] { background: var(--ink); color: var(--paper-2); }
+  .rule { width: 56px; height: 1px; background: var(--ink); margin: 24px 0 20px; opacity: .4; }
+  .detail { min-height: 0; overflow: auto; padding-right: 8px; scrollbar-width: thin; }
+  .detail .meta { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--mute); }
+  .detail .meta .cat { color: var(--red); }
+  .detail h2 { margin: 8px 0 10px; font: 700 clamp(22px, 2vw, 30px)/1.15 var(--display); letter-spacing: -.01em; }
+  .detail .lead { margin: 0 0 12px; font-size: 15px; line-height: 1.6; color: #3a3a38; }
+  .detail details summary { cursor: pointer; font: 500 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); margin-bottom: 10px; }
+  .detail ul { margin: 0 0 14px; padding: 0; list-style: none; display: grid; gap: 7px; }
+  .detail li { position: relative; padding-left: 18px; font-size: 14px; line-height: 1.55; }
+  .detail li::before { content: ""; position: absolute; left: 0; top: .62em; width: 7px; height: 7px; background: var(--red); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+  .tech { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 16px; }
+  .tech span { padding: 1px 10px; border: 1px solid var(--ink); border-radius: 999px; font: 400 12.5px var(--body); background: rgba(236,235,231,.7); }
+  .detail .fade { animation: in .45s ease both; }
+  @keyframes in { from { opacity: 0; transform: translateY(8px); } }
+  .pager { position: absolute; z-index: 10; left: clamp(20px, 7vw, 120px); bottom: 34px; display: flex; align-items: center; gap: 8px; }
+  .pager .btn { padding: 8px 18px; font-size: 13px; cursor: pointer; }
+  .pager .of { margin-left: 16px; color: var(--mute); }
+
+  .view { position: absolute; z-index: 12; top: 86px; left: 50%; transform: translateX(-50%); display: flex; padding: 3px; gap: 2px; border-radius: 10px; background: rgba(255,255,255,.7); border: 1px solid #cfcdc7; }
+  .view button { width: 36px; height: 30px; border: 0; border-radius: 7px; background: transparent; cursor: pointer; font-size: 14px; }
+  .view button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .scroll-hint { position: absolute; z-index: 10; right: 4%; bottom: 28px; color: var(--mute); }
+  .loading { position: absolute; z-index: 2; right: 30%; top: 50%; color: var(--mute); }
+
+  /* grid view: flat cards instead of the 3D line */
+  .grid-view { display: none; }
+  .wall.grid { height: auto; overflow: visible; }
+  .wall.grid #gl, .wall.grid .scroll-hint, .wall.grid .loading { display: none; }
+  .wall.grid .grid-view {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 34px 26px;
+    padding: 150px 6% 90px calc(min(420px, 34vw) + clamp(20px, 7vw, 120px) + 50px); min-height: 100vh;
+  }
+  .wall.grid .panel { position: fixed; max-height: calc(100vh - 220px); }
+  .wall.grid .pager { position: fixed; }
+  .gcard { background: #fff; padding: 10px 10px 0; box-shadow: 0 14px 30px rgba(0,0,0,.14); cursor: pointer; transition: transform .3s; border: 0; text-align: left; font: inherit; }
+  .gcard:nth-child(odd) { transform: rotate(-1.2deg); } .gcard:nth-child(even) { transform: rotate(1.2deg); }
+  .gcard:hover, .gcard.on { transform: translateY(-6px) rotate(0); }
+  .gcard.on { outline: 2px solid var(--red); outline-offset: 4px; }
+  .gcard .shot { aspect-ratio: 4/3; overflow: hidden; background: var(--ink); color: #fff; display: grid; align-content: end; padding: 0; }
+  .gcard .shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .gcard .shot b { padding: 16px; font: 600 24px/1 var(--display); }
+  .gcard .cap { display: flex; justify-content: space-between; padding: 9px 2px 10px; font: 500 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+  .gcard .cap span:last-child { color: var(--mute); }
+
+  /* ---------- earlier work ---------- */
+  .more { background: var(--paper-2); padding: 90px 6% 100px; }
+  .more-grid { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; }
+  .more h2 { margin: 0 0 18px; font: 300 clamp(34px, 4vw, 52px)/1 var(--display); }
+  .more ol { margin: 0; padding: 0; list-style: none; counter-reset: n; }
+  .more li { counter-increment: n; display: flex; gap: 18px; padding: 14px 0; border-bottom: 1px solid #d3d1cb; font: 500 16px var(--display); }
+  .more li::before { content: counter(n, decimal-leading-zero); font: 400 11px var(--mono); color: var(--red); padding-top: 5px; }
+
+  @media (max-width: 820px) {
+    .wall { height: auto; overflow: visible; }
+    .panel { position: relative; left: auto; top: auto; width: auto; max-height: none; padding: 110px 20px 10px; }
+    .pager { position: relative; left: auto; bottom: auto; padding: 10px 20px; }
+    #gl { position: relative; height: 62vh; }
+    .view, .scroll-hint { display: none; }
+    .more-grid { grid-template-columns: 1fr; }
+  }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">CHOPHAKA CHOKNAK</a>
+  <nav class="pill" aria-label="Main">
+    <span class="capsule ind" aria-hidden="true"></span>
+    <a data-key="projects" href="projects.html" aria-current="page" data-th="โปรเจกต์" data-en="Projects">โปรเจกต์</a>
+    <a data-key="home" href="index.html" data-th="หน้าแรก" data-en="Home">หน้าแรก</a>
+    <a data-key="about" href="index.html#about" data-th="เกี่ยวกับ" data-en="About">เกี่ยวกับ</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-lang="th" aria-pressed="true">TH</button><button data-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<main>
+  <section class="wall" id="wall">
+    <canvas id="gl" aria-label="Project cards hanging on a line"></canvas>
+    <p class="loading mono" id="loading">loading…</p>
+    <div class="view" role="group" aria-label="View">
+      <button data-view="line" aria-pressed="true" title="Line">⌇</button>
+      <button data-view="grid" aria-pressed="false" title="Grid">▦</button>
+    </div>
+
+    <aside class="panel">
+      <div class="count-row"><span class="capsule sm"></span><span class="mono" id="total"></span></div>
+      <h1><span class="script" data-th="ของฉัน" data-en="my">ของฉัน</span>Projects</h1>
+      <div class="filters" role="group" aria-label="Filter">
+        <button data-f="all" aria-pressed="true" data-th="ทั้งหมด" data-en="All">ทั้งหมด</button>
+        <button data-f="web" aria-pressed="false" data-th="เว็บ" data-en="Web">เว็บ</button>
+        <button data-f="app" aria-pressed="false" data-th="แอปมือถือ" data-en="Mobile apps">แอปมือถือ</button>
+      </div>
+      <div class="rule"></div>
+      <div class="detail" id="detail" aria-live="polite"></div>
+    </aside>
+    <div class="pager">
+      <button class="btn ghost" id="prev" data-th="ก่อนหน้า" data-en="Previous">ก่อนหน้า</button>
+      <button class="btn dark" id="next" data-th="ถัดไป" data-en="Next">ถัดไป</button>
+      <span class="of mono" id="of"></span>
+    </div>
+    <div class="grid-view" id="grid"></div>
+    <p class="scroll-hint mono" data-th="เลื่อนลูกกลิ้ง ลาก หรือคลิกการ์ด" data-en="Scroll, drag, or click a card">เลื่อนลูกกลิ้ง ลาก หรือคลิกการ์ด</p>
+  </section>
+
+  <section class="more">
+    <div class="more-grid">
+      <div>
+        <h2 data-th="โปรเจกต์ปี 1–2" data-en="Earlier projects (years 1–2)">โปรเจกต์ปี 1–2</h2>
+        <ol>
+          <li data-th="เว็บ WordPress คลินิกเสริมความงาม + แดชบอร์ด" data-en="WordPress site for a beauty clinic + dashboard"></li>
+          <li data-th="เว็บจองโรงแรมและกิจกรรมท่องเที่ยว (UX/UI ด้วย Canva)" data-en="Hotel and activity booking site (UX/UI in Canva)"></li>
+          <li data-th="เว็บต้นแบบ Chanel แบบ responsive (HTML/CSS)" data-en="Responsive Chanel-style website (HTML/CSS)"></li>
+        </ol>
+      </div>
+      <div>
+        <h2 data-th="อบรมและใบรับรอง" data-en="Training and certificates">อบรมและใบรับรอง</h2>
+        <ol>
+          <li>SUT Certified Intermediate: iOS</li>
+          <li>SUT Certified Intermediate: Scripting</li>
+          <li>SUT Certified Intermediate: Database</li>
+          <li>SUT Certified Intermediate: User Interface</li>
+          <li>SUT Certified Intermediate: Data Science</li>
+          <li data-th="BOI-STEM++ ระบบอัตโนมัติด้วย AI (ต.ค. 2569)" data-en="BOI-STEM++ AI automation (Oct 2026)"></li>
+        </ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="module" src="./site.js?v=22"></script>
+<script type="module">
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { lang } from './site.js?v=22';
+let L = lang;
+
+/* all text copied verbatim from content/portfolio-content.md — do not invent numbers */
+const P = [
+  { id: 'baanmeow', cat: 'web', img: 'baanmeow-home.jpg',
+    short: ['บ้านเหมียว', 'Baan Meow'],
+    title: ['บ้านเหมียว ออฟฟิศ AI สำหรับครีเอเตอร์ TikTok affiliate', 'Baan Meow, an AI office for TikTok affiliate creators'],
+    period: ['ธ.ค. 2569 · โปรเจกต์ส่วนตัว กำลังพัฒนา', 'Dec 2026 · personal project, in progress'],
+    points: [
+      ['แดชบอร์ดสไตล์เกมเลี้ยงแมว แบ่ง 6 ห้องตามงาน: สินค้า, คิวถ่ายและบท, สถิติและเวลาโพสต์, แผนงาน, รายรับรายจ่าย, ดีลแบรนด์และงานรับตัด', 'A cat-raising game dashboard with 6 rooms: products, shoot queue and scripts, stats and post times, planning, money, brand deals and editing jobs'],
+      ['AI ในหน้าเว็บอ่านบรีฟแบรนด์และแคปหน้าจอ แล้วกรอกข้อมูล เขียนบท และวางแผนตัดต่อให้', 'In-page AI reads brand briefs and screenshots, then fills in the data, drafts scripts and plans the edit'],
+      ['ทีม AI อัตโนมัติ 10 ทีมทำงานตามรอบเวลา เช่น สรุปงานตอนเช้า วางแผนรายวัน และนำเข้าไฟล์จาก Google Drive โดย AI แค่ร่าง ไม่โพสต์เอง', '10 scheduled AI agents, e.g. a morning brief, daily planning and Google Drive imports; they only draft and never post'],
+      ['นำเข้า Excel คำสั่งซื้อ affiliate แล้วคิดค่าคอมต่อคลิปและต่อ 1,000 วิว เพื่อเลือกคลิปที่ควรทำภาค 2', 'Imports affiliate order spreadsheets to work out commission per clip and per 1,000 views, to pick which clips deserve a sequel'],
+      ['พัฒนาร่วมกับ AI (Claude): ฉันเป็นเจ้าของโจทย์ ออกแบบ flow และฟีเจอร์ และทดสอบกับข้อมูลช่องตัวเอง · รูปและเดโมใช้ข้อมูลตัวอย่าง เดโมไม่มี AI', 'Built together with AI (Claude): I own the problem, designed the flows and features, and test it on my own channel’s data · screenshots and demo use sample data; the demo has no AI'],
+    ],
+    tech: 'HTML · CSS · JavaScript · JSON document database · Claude AI · Metricool · Google Drive · Playwright',
+    link: ['https://baanmeow-demo.netlify.app', 'เปิดเดโม ↗︎', 'Open the demo ↗︎'] },   // demo link ONLY
+  { id: 'merry', cat: 'web', img: 'merry-decorate.jpg',
+    short: ['Merry Letters', 'Merry Letters'],
+    title: ['Merry Letters การ์ดคริสต์มาสที่แต่งเองแล้วส่งเป็นลิงก์', 'Merry Letters, a decorate-your-own Christmas card you send as a link'],
+    period: ['ธ.ค. 2569 · โปรเจกต์ส่วนตัว', 'Dec 2026 · personal project'],
+    points: [
+      ['แต่งต้นคริสต์มาสบนการ์ด: ต้นไม้ 9 แบบ ของตกแต่ง 39 ชิ้น ลาก หมุน ย่อขยาย กลับด้าน และย้อนกลับได้', 'Decorate a tree on the card: 9 trees and 39 decorations to drag, rotate, resize, flip and undo'],
+      ['ใช้ได้ทั้งมือถือและคอม: จีบสองนิ้วเพื่อซูม แตะสองครั้ง หรือหมุนชิ้นงานด้วยลูกกลิ้งเมาส์', 'Works on phone and desktop: pinch to zoom, double-tap, or rotate pieces with the mouse wheel'],
+      ['ส่งเป็นลิงก์ได้โดยไม่ต้องมีฐานข้อมูล ข้อมูลการ์ดอยู่ในลิงก์ เพื่อนเปิดแล้วเห็นซองจดหมายเปิดออกพร้อมเพลง', 'Shares as a link with no database: the card data lives in the URL, and the friend sees an envelope open with music'],
+      ['บันทึกการ์ดเป็นวิดีโอด้วย Canvas + MediaRecorder และเล่นเพลง เสียงกระดิ่ง ด้วย Web Audio API', 'Saves the card as a video with Canvas and MediaRecorder; music and bell sounds play through the Web Audio API'],
+      // the "built with AI" line is left out until it is confirmed
+    ],
+    tech: 'HTML · CSS · JavaScript · Canvas · MediaRecorder · Web Audio API · Netlify',
+    link: ['https://merry-letters-12052338.netlify.app', 'เปิดเว็บจริง ↗︎', 'Open the live site ↗︎'] },
+  { id: 'tayrasi', cat: 'web', img: 'tayrasi-result.jpg',
+    short: ['ทายราศีของคุณ', 'Tayrasi'],
+    title: ['ทายราศีของคุณ เว็บทายราศีจากนิสัย', 'Tayrasi, a web app that guesses your zodiac sign from your personality'],
+    period: ['พ.ย. 2569 · โปรเจกต์ส่วนตัว', 'Nov 2026 · personal project'],
+    points: [
+      ['แบบทดสอบนิสัย 20 ข้อ ตอบได้ 5 ระดับ แล้วคิดคะแนนเทียบ 12 ราศี โชว์ 3 อันดับพร้อมความน่าจะเป็น', 'A 20-question personality quiz on a 5-point scale, scored against all 12 signs and shown as a top 3 with probabilities'],
+      ['หน้า “ดาวย้าย & สายมู” คำนวณตำแหน่งดาวจริงด้วย astronomy-engine และบอกดาวย้าย ดาวถอย ล่วงหน้า 90 วัน', 'A “sky now” page that computes real planet positions with astronomy-engine and lists sign changes and retrogrades for the next 90 days'],
+      ['วัดความแม่นด้วยการจำลอง: ทายถูกอันดับ 1 ราว 29% และติด 3 อันดับแรกราว 58% (เดาสุ่มได้ 8% และ 25%)', 'Measured accuracy by simulation: about 29% right on the first guess and 58% in the top 3 (random guessing: 8% and 25%)'],
+      ['ทำรูปผลลัพธ์ลงสตอรี่ได้ และสร้างเสียงประกอบสดด้วย Web Audio API ไม่ใช้ไฟล์เสียง', 'Makes a story-sized result image and plays sound effects synthesised live with the Web Audio API, no audio files'],
+      ['พัฒนาร่วมกับ AI (Claude): ฉันคิดไอเดีย ออกแบบประสบการณ์ ทดสอบ และปรับตามที่ผู้เล่นติ', 'Built together with AI (Claude): I came up with the idea, designed the experience, tested it and iterated on player feedback'],
+    ],
+    tech: 'HTML · CSS · JavaScript · astronomy-engine · Web Audio API · Netlify',
+    link: ['https://tayrasi-khongkhun.netlify.app', 'เปิดเว็บจริง ↗︎', 'Open the live site ↗︎'] },
+  { id: 'wanwan', cat: 'web', img: 'wanwan-genome.jpg',
+    short: ['วนวรรณ', 'Wanwan'],
+    title: ['วนวรรณ ระบบซื้อขายและแลกเปลี่ยนหนังสือ', 'Wanwan, a book trading and exchange platform'],
+    period: ['ก.ค. – ต.ค. 2569', 'Jul – Oct 2026'],
+    points: [
+      ['พัฒนาครบวงจร: UX/UI, front-end, back-end, API และฐานข้อมูล', 'Built end to end: UX/UI, front end, back end, API and database'],
+      ['รองรับผู้ใช้ 3 บทบาท: ผู้ซื้อ ผู้ขาย แอดมิน ครอบคลุมซื้อ โพสต์ขาย และโพสต์แลกเปลี่ยน', '3 user roles (buyer, seller, admin) covering buying, selling and swapping books'],
+      ['ระบบเงินกลาง (escrow) แชต และ live chat กับแอดมิน', 'Escrow payments, chat and an admin live chat'],
+      ['ค้นหาหนังสือใกล้ฉันบนแผนที่ และบันทึกตำแหน่งผู้ลงขาย', '“Books near me” map search with saved seller locations'],
+      ['AI 3 ฟีเจอร์ผ่าน Gemini API: คุยกับหนังสือ, ค้นหาจากอารมณ์, ค้นหาจากสไตล์การดำเนินเรื่อง', '3 AI features via Gemini API: chat with a book, search by mood, search by story style'],
+    ],
+    tech: 'PHP · MySQL (Laragon) · Gemini API · Google Maps API' },
+  { id: 'mindspace', cat: 'app', img: 'mindspace-screens.jpg',
+    short: ['Mind Space', 'Mind Space'],
+    title: ['Mind Space แอปพื้นที่ปลอดภัยทางใจสำหรับนักศึกษา', 'Mind Space, a student mental-health app'],
+    period: ['Hackathon · ทีม 8 คน', 'Hackathon · team of 8'],
+    points: [
+      ['ออกแบบ UX/UI ต้นแบบ 6 หน้าจอด้วย Figma และนำเสนอในเวที Hackathon', 'Designed a 6-screen UX/UI prototype in Figma and presented it at the hackathon'],
+      ['วางแผนและพัฒนาระบบร่วมกับทีม วิเคราะห์ผู้ใช้ กำหนดฟีเจอร์ และวางแผนเทคโนโลยี', 'Planned and developed the system with the team: user research, features and tech plan'],
+    ],
+    tech: 'Figma · FastAPI · Firebase/AWS · NLP ภาษาไทย (แผน)' },
+  { id: 'expense', cat: 'app', img: null,
+    short: ['รายรับรายจ่าย', 'Expense tracker'],
+    title: ['แอปบันทึกรายรับรายจ่าย (iOS)', 'Expense tracker (iOS)'],
+    period: ['ก.พ. – มิ.ย. 2569', 'Feb – Jun 2026'],
+    points: [['ออกแบบ UX/UI และร่วมพัฒนา front-end ของแอปบันทึกรายรับรายจ่ายประจำวัน', 'Designed the UX/UI and co-built the front end of a daily income and expense app']],
+    tech: 'Swift' },
+  { id: 'findsut', cat: 'app', img: 'findsut-home.jpg',
+    short: ['หาของหาย', 'Lost and found'],
+    title: ['แอปหาของหายในมหาวิทยาลัย (iOS)', 'Campus lost and found (iOS)'],
+    period: ['ก.พ. – มิ.ย. 2569', 'Feb – Jun 2026'],
+    points: [
+      ['ร่วมออกแบบ UX/UI และพัฒนา front-end ด้วย Swift', 'Co-designed the UX/UI and built front-end features in Swift'],
+      ['ระบบค้นหาแบบ filter และระบบ login เพื่อช่วยนักศึกษาติดตามและแจ้งของหาย', 'Search filters and login so students can find and report lost items'],
+    ],
+    tech: 'Swift' },
+];
+const CAT = { web: ['เว็บ', 'Web'], app: ['แอปมือถือ', 'Mobile app'] };
+
+const k = () => (L === 'th' ? 0 : 1);
+const pad = n => String(n).padStart(2, '0');
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* ---------- three.js stage ---------- */
+const wall = document.getElementById('wall'), canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.VSMShadowMap;
+const scene = new THREE.Scene();
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.35;
+const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xd9d6cf, 0.95));
+const sun = new THREE.DirectionalLight(0xfff8ef, 1.25);
+sun.position.set(-5, 9, 9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, { left: -16, right: 16, top: 12, bottom: -12, near: 1, far: 50 });
+sun.shadow.radius = 8; sun.shadow.blurSamples = 12; sun.shadow.bias = -0.0004;
+scene.add(sun);
+
+// tunable framing (window.__proj.set({...}) while designing)
+const V = { fov: 30, camZ: 9.6, yaw: 0.42, pitch: 0.05, roll: 0, tx: -1.3, ty: -1.75, tz: 0, step: 2.25, rise: 0.95, sag: 0.16, cardYaw: 0 };
+
+const W = 2.6, H = 2.26, T = 0.05, PX = 400;          // card size in world units; texture px per unit
+const edgeMat = new THREE.MeshStandardMaterial({ color: 0xece6d7, roughness: 0.85 });
+const clipMat = new THREE.MeshStandardMaterial({ color: 0xe4e4e6, metalness: 1, roughness: 0.16 });
+const clipOn = new THREE.MeshStandardMaterial({ color: 0xc2283a, metalness: 0.75, roughness: 0.22 });
+const wireMat = new THREE.MeshStandardMaterial({ color: 0xd4d4d4, metalness: 1, roughness: 0.22 });
+const ropeMat = new THREE.MeshStandardMaterial({ color: 0x3b3b3b, roughness: 0.75 });
+
+const rig = new THREE.Group(), track = new THREE.Group();
+rig.add(track); scene.add(rig);
+let rope = null;
+
+const imgs = {};
+const loadImg = src => imgs[src] ??= new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = 'assets/images/' + src; });
+
+function wrap(ctx, text, maxW) {
+  const words = text.split(/(\s+)/), lines = []; let line = '';
+  for (const w of words) { const t = line + w; if (ctx.measureText(t).width > maxW && line.trim()) { lines.push(line.trim()); line = w.trimStart(); } else line = t; }
+  if (line.trim()) lines.push(line.trim()); return lines;
+}
+function paint(c, p, img) {
+  const ctx = c.getContext('2d'), m = 0.1 * PX, iw = (W - 0.2) * PX, ih = 1.8 * PX, j = k();
+  ctx.fillStyle = '#fbfaf6'; ctx.fillRect(0, 0, c.width, c.height);
+  if (img) {
+    const s = Math.max(iw / img.width, ih / img.height), sw = iw / s, sh = ih / s;
+    ctx.drawImage(img, (img.width - sw) / 2, 0, sw, sh, m, m, iw, ih);
+  } else {                                   // no screenshot: a typographic card, nothing invented
+    ctx.fillStyle = '#0e0e0e'; ctx.fillRect(m, m, iw, ih);
+    ctx.fillStyle = '#f7f6f3'; ctx.font = '600 86px "Cormorant Garamond", "Anuphan", serif';
+    const lines = wrap(ctx, p.title[j], iw - 100);
+    lines.forEach((t, i) => ctx.fillText(t, m + 50, m + ih - 70 - (lines.length - 1 - i) * 92 - 40));
+    ctx.fillStyle = '#9b9b9b'; ctx.font = '500 26px "DM Sans", Anuphan, sans-serif'; ctx.fillText(p.tech.toUpperCase(), m + 50, m + ih - 50);
+  }
+  ctx.strokeStyle = 'rgba(0,0,0,.08)'; ctx.lineWidth = 2; ctx.strokeRect(m, m, iw, ih);
+  const y = m + ih + 0.2 * PX;
+  ctx.font = '500 30px "DM Sans", Anuphan, sans-serif'; ctx.fillStyle = '#0e0e0e'; ctx.textBaseline = 'middle';
+  ctx.fillText(`${pad(P.indexOf(p) + 1)} — ${p.short[j].toUpperCase()}`, m + 4, y);
+  ctx.fillStyle = '#8b8a85'; ctx.textAlign = 'right'; ctx.fillText(CAT[p.cat][j], c.width - m - 4, y); ctx.textAlign = 'left';
+}
+
+// bulldog clip modelled in Blender (blender/make_bulldog.py); origin = middle of the jaw
+let clipProto = null;
+function makeClip() {
+  const g = clipProto.clone(true), bodies = [];
+  g.traverse(m => { if (!m.isMesh) return; m.castShadow = true; if (m.material.name === 'Chrome') { m.material = clipMat; bodies.push(m); } });
+  g.scale.setScalar(0.8);
+  g.userData.bodies = bodies; return g;
+}
+
+let list = [], cards = [], cur = 0, s = 0, sv = 0, hover = -1;
+const pin = i => new THREE.Vector3(i * V.step, i * V.rise, 0);
+
+async function build() {
+  track.clear(); cards = [];
+  const shots = await Promise.all(list.map(p => p.img ? loadImg(p.img) : null));
+  list.forEach((p, i) => {
+    const c = document.createElement('canvas'); c.width = W * PX; c.height = H * PX;
+    paint(c, p, shots[i]);
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+    const front = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.55 });
+    const card = new THREE.Mesh(new THREE.BoxGeometry(W, H, T), [edgeMat, edgeMat, edgeMat, edgeMat, front, edgeMat]);
+    card.position.set(0, -H / 2 - 0.02, 0.09);             // card sits just in front of the line
+    card.castShadow = card.receiveShadow = true; card.userData.i = i;
+    const pivot = new THREE.Group(); pivot.position.copy(pin(i));
+    const clip = makeClip(); clip.position.z = 0.09;
+    pivot.add(card, clip); track.add(pivot);
+    cards.push({ pivot, card, clip, canvas: c, tex, img: shots[i], a: 0, v: 0, lift: 0 });
+  });
+  // the line: gentle sag between clips, running off both ends
+  const pts = [];
+  for (let i = -6; i <= list.length + 6; i++) { pts.push(pin(i)); pts.push(pin(i + 0.5).add(new THREE.Vector3(0, -V.sag, 0))); }
+  rope = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40 * (list.length + 12), 0.013, 6), ropeMat);
+  rope.castShadow = true; track.add(rope);
+  layout();
+  document.getElementById('loading')?.remove();
+}
+function repaint() { cards.forEach((o, i) => { paint(o.canvas, list[i], o.img); o.tex.needsUpdate = true; }); }
+
+function layout() {
+  const w = canvas.clientWidth, h = canvas.clientHeight; if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h; camera.fov = V.fov;
+  const narrow = w < 820;
+  camera.position.set(0, 0, narrow ? V.camZ * 1.5 : V.camZ); camera.lookAt(0, 0, 0); camera.updateProjectionMatrix();
+  rig.rotation.set(V.pitch, V.yaw, V.roll, 'YXZ');
+  rig.position.set(narrow ? -1.2 : V.tx, narrow ? -0.5 : V.ty, V.tz);
+  cards.forEach(o => { o.pivot.rotation.y = V.cardYaw; });
+}
+
+/* ---------- interaction ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(e) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObjects(cards.map(o => o.card), false)[0];
+  return hit ? hit.object.userData.i : -1;
+}
+let drag = null;
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, s0: s, moved: 0 }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if (drag) {
+    drag.moved = Math.max(drag.moved, Math.abs(e.clientX - drag.x));
+    if (drag.moved > 5) { s = clamp(drag.s0 - (e.clientX - drag.x) / 260, -0.4, list.length - 0.6); cur = clamp(Math.round(s), 0, list.length - 1); }
+  } else { hover = pick(e); canvas.classList.toggle('hover', hover >= 0); }
+});
+canvas.addEventListener('pointerup', e => {
+  if (!drag) return;
+  if (drag.moved <= 5) { const i = pick(e); if (i >= 0) select(i); }
+  else select(cur);
+  drag = null;
+});
+let wheelLock = 0;
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  const now = performance.now(); if (now < wheelLock) return;
+  wheelLock = now + 450; select(cur + (e.deltaY + e.deltaX > 0 ? 1 : -1));
+}, { passive: false });
+addEventListener('keydown', e => { if (e.key === 'ArrowRight') select(cur + 1); if (e.key === 'ArrowLeft') select(cur - 1); });
+document.getElementById('prev').addEventListener('click', () => select(cur - 1));
+document.getElementById('next').addEventListener('click', () => select(cur + 1));
+addEventListener('resize', layout);
+
+/* ---------- panel ---------- */
+function select(i) {
+  cur = clamp(i, 0, list.length - 1);
+  const p = list[cur], j = k();
+  cards.forEach((o, n) => o.clip.userData.bodies.forEach(m => { m.material = n === cur ? clipOn : clipMat; }));
+  document.querySelectorAll('.gcard').forEach((g, n) => g.classList.toggle('on', n === cur));
+  const link = p.link ? `<a class="btn dark" href="${p.link[0]}" target="_blank" rel="noopener">${p.link[1 + j]}</a>` : '';
+  const more = p.points.length > 1
+    ? `<details><summary>${j ? 'More' : 'อ่านเพิ่ม'} (${p.points.length - 1})</summary><ul>${p.points.slice(1).map(t => `<li>${t[j]}</li>`).join('')}</ul></details>` : '';
+  document.getElementById('detail').innerHTML = `<div class="fade">
+    <div class="meta mono"><span class="cat">${CAT[p.cat][j]}</span><span>${p.period[j]}</span></div>
+    <h2>${p.title[j]}</h2>
+    <p class="lead">${p.points[0][j]}</p>${more}
+    <div class="tech">${p.tech.split(' · ').map(t => `<span>${t}</span>`).join('')}</div>${link}</div>`;
+  document.getElementById('of').textContent = `${pad(cur + 1)} / ${pad(list.length)}`;
+  document.getElementById('total').textContent = `${list.length} ${j ? 'PROJECTS' : 'ชิ้น'}`;
+  history.replaceState(null, '', '#' + p.id);
+}
+function buildGrid() {
+  const j = k();
+  document.getElementById('grid').innerHTML = list.map((p, i) => `<button class="gcard${i === cur ? ' on' : ''}" data-i="${i}">
+    <div class="shot">${p.img ? `<img src="assets/images/${p.img}" alt="" loading="lazy">` : `<b>${p.title[j]}</b>`}</div>
+    <div class="cap"><span>${pad(P.indexOf(p) + 1)} — ${p.short[j]}</span><span>${CAT[p.cat][j]}</span></div></button>`).join('');
+  document.querySelectorAll('.gcard').forEach(g => g.addEventListener('click', () => select(+g.dataset.i)));
+}
+
+document.querySelectorAll('.filters button').forEach(b => b.addEventListener('click', async () => {
+  document.querySelectorAll('.filters button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  list = b.dataset.f === 'all' ? P.slice() : P.filter(p => p.cat === b.dataset.f);
+  s = 0; await build(); buildGrid(); select(0);
+}));
+document.querySelectorAll('.view button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.view button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  wall.classList.toggle('grid', b.dataset.view === 'grid');
+  layout();
+}));
+document.addEventListener('langchange', e => { L = e.detail; repaint(); buildGrid(); select(cur); });
+
+/* ---------- animate: glide along the line; cards swing from their clips ---------- */
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  if (wall.classList.contains('grid')) return;
+  const dt = Math.min(clock.getDelta(), 1 / 30), t = clock.elapsedTime;
+  if (dt < 1e-4) return;
+  const prevV = sv;
+  if (!drag) { sv += ((cur - s) * 26 - sv * 9) * dt; s += sv * dt; }        // springy glide to the chosen card
+  const acc = (sv - prevV) / dt;
+  track.position.copy(pin(s)).negate();
+  cards.forEach((o, i) => {
+    const f = -acc * 0.006 + Math.sin(t * 0.9 + i * 1.7) * 0.06;            // inertia + a little air
+    o.v += (-30 * o.a - 2.6 * o.v + f) * dt; o.a += o.v * dt;
+    o.pivot.rotation.z = o.a;
+    o.pivot.rotation.x = THREE.MathUtils.lerp(o.pivot.rotation.x, -sv * 0.05, 0.08);
+    const up = (i === hover ? 0.12 : 0) + (i === cur ? 0.18 : 0);
+    o.lift += (up - o.lift) * Math.min(1, dt * 8);
+    o.pivot.position.z = o.lift;
+  });
+  renderer.render(scene, camera);
+});
+
+window.__proj = { V, async set(o) { Object.assign(V, o); await build(); select(cur); }, get s() { return s; } };
+
+await Promise.all([document.fonts.load('500 30px "DM Sans"'), document.fonts.load('600 86px "Cormorant Garamond"'), document.fonts.load('600 86px "Anuphan"', 'ก'), document.fonts.load('500 30px Anuphan', 'ก')]).catch(() => {});
+clipProto = (await new GLTFLoader().loadAsync('model/bulldog.glb')).scene;
+list = P.slice();
+const start = list.findIndex(p => '#' + p.id === location.hash);
+cur = start < 0 ? 0 : start; s = cur;
+await build(); buildGrid(); select(cur);
+</script>
+</body>
+</html>

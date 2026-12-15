@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="th">
+<head>
+<script>if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ID Badge 3D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Anuphan:wght@300..700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg1:#fdf3ee; --bg2:#f3e6f4; --ink:#5b3a29; --pink:#f6c3d3; }
+  html, body { margin:0; height:100%; overflow:hidden; }
+  body {
+    background: radial-gradient(120% 90% at 50% 30%, #fffaf6 0%, var(--bg1) 45%, var(--bg2) 100%);
+    font-family: "DM Sans", Anuphan, sans-serif; font-synthesis: none; color: var(--ink);
+  }
+  canvas#gl { display:block; width:100vw; height:100vh; touch-action:none; cursor:grab; }
+  canvas#gl.drag { cursor:grabbing; }
+  .ui { position:fixed; top:16px; right:16px; display:flex; gap:6px; }
+  .ui button {
+    font:600 13px "DM Sans", Anuphan, sans-serif; color:var(--ink); padding:6px 12px; border-radius:999px;
+    border:1.5px solid var(--ink); background:rgba(255,255,255,.6); backdrop-filter:blur(8px);
+    box-shadow:2px 2px 0 var(--ink); cursor:pointer;
+  }
+  .ui button[aria-pressed="true"] { background:var(--pink); }
+  .hint { position:fixed; bottom:20px; left:0; right:0; text-align:center; font-size:14px; opacity:.75; }
+  .loading { position:fixed; inset:0; display:grid; place-items:center; font-size:14px; }
+  /* ?embed: sits inside another page (transparent, no own controls) */
+  .embed body { background:transparent; }
+  /* Netlify adds its badge to every page it serves, this embedded one too, which put a second badge in the home page.
+     The home page keeps its own badge; only the copy inside this frame is hidden */
+  .embed #nl-badge-frame { display:none !important; }
+  .embed canvas#gl { touch-action:pan-y; }   /* in the home page on a phone a vertical swipe scrolls the page; tap and sideways drag still move the badge */
+  .embed .ui, .embed .hint { display:none; }
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div class="ui" role="group" aria-label="Language">
+  <button data-lang="th" aria-pressed="true">TH</button>
+  <button data-lang="en" aria-pressed="false">EN</button>
+</div>
+<p class="hint" id="hint"></p>
+<div class="loading" id="loading">กำลังโหลด…</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+/* ---------- content (from content/portfolio-content.md) ---------- */
+const TEXT = {
+  th: {
+    hint: 'ลากบัตรเพื่อแกว่ง · คลิกเพื่อพลิกด้านหลัง',
+    rows: [['ชื่อเล่น', 'Namtan'], ['ชั้นปี', 'ปี 3'], ['ตำแหน่งที่สมัคร', 'Fullstack Developer Intern'], ['มหาวิทยาลัย', 'มหาวิทยาลัยเทคโนโลยีสุรนารี']],
+  },
+  en: {
+    hint: 'Drag the badge to swing it · click to flip it over',
+    rows: [['Nickname', 'Namtan'], ['Year', '3rd year'], ['Applying for', 'Fullstack Developer Intern'], ['University', 'Suranaree University of Technology']],
+  },
+};
+let lang = 'th';
+
+/* ---------- palette ---------- */
+const C = {
+  ink: '#5b3a29', paper: '#fffaf6', pink: '#f6c3d3', pinkDeep: '#eaa2b9',
+  lilac: '#dccdf2', mint: '#cdeedd', butter: '#fff0bf',
+};
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('still');
+
+/* ---------- renderer ---------- */
+const canvas = document.getElementById('gl');
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.NeutralToneMapping;
+renderer.toneMappingExposure = 1.05;
+
+const scene = new THREE.Scene();
+const pmrem = new THREE.PMREMGenerator(renderer);
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.55;
+
+const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 50);
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.VSMShadowMap;
+// one warm key light from the upper left casts a soft shadow on the wall behind
+const key = new THREE.DirectionalLight(0xfff1e6, 2.0);
+key.position.set(-0.9, 2.4, 3.0); key.castShadow = true;
+key.shadow.mapSize.set(2048, 2048);
+key.shadow.radius = 10; key.shadow.blurSamples = 16; key.shadow.bias = -0.0004;
+Object.assign(key.shadow.camera, { left: -1.4, right: 1.4, top: 1.6, bottom: -1.4, near: 0.5, far: 8 });
+scene.add(key);
+const fill = new THREE.DirectionalLight(0xf6e9ff, 0.35); fill.position.set(2, 0.5, 2); scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xfffaf5, 0xe9d6cc, 0.45));
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ color: 0x5b3a29, opacity: 0.12 }));
+wall.position.z = -0.14; wall.receiveShadow = true; scene.add(wall);
+
+/* the badge is a rigid body; the lanyard is simulated (see "lanyard physics") */
+const badge = new THREE.Group(); scene.add(badge);
+// hardware hangs as its own links: crimp + big ring ride the strap, the small ring swivels between them and the card
+const upper = new THREE.Group(), ringG = new THREE.Group(); scene.add(upper, ringG);
+
+function resize() {
+  const w = innerWidth, h = innerHeight;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  const fit = w / h < 0.8 ? 3.4 : 2.6;           // phones: step back
+  camera.position.set(0, -0.2, fit);              // strap top runs off the top edge
+  camera.lookAt(0, -0.2, 0);
+  camera.updateProjectionMatrix();
+}
+addEventListener('resize', resize); resize();
+
+/* ---------- card face (canvas texture) ---------- */
+const CARD = { x0: -0.168, x1: 0.168, y0: -0.608, y1: -0.142 };   // card face in badge.glb
+const CW = 768, CH = Math.round(768 * (CARD.y1 - CARD.y0) / (CARD.x1 - CARD.x0));
+const photo = new Image(); photo.src = '../../assets/photo.jpg';
+
+function roundRect(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
+function wrap(g, text, x, y, maxW, lh) {
+  const words = text.split(/(\s+)/); let line = '';
+  const lines = [];
+  for (const w of words) { const t = line + w; if (g.measureText(t).width > maxW && line.trim()) { lines.push(line.trim()); line = w.trimStart(); } else line = t; }
+  lines.push(line.trim());
+  lines.forEach((ln, i) => g.fillText(ln, x, y + i * lh));
+  return lines.length;
+}
+
+function drawFront() {
+  const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH;
+  const g = cv.getContext('2d');
+  g.fillStyle = C.paper; g.fillRect(0, 0, CW, CH);
+  // soft dotted paper
+  g.fillStyle = 'rgba(91,58,41,.07)';
+  for (let y = 18; y < CH; y += 28) for (let x = 18; x < CW; x += 28) { g.beginPath(); g.arc(x, y, 2, 0, 7); g.fill(); }
+  // header band
+  g.fillStyle = C.pink; g.fillRect(0, 0, CW, 150);
+  g.fillStyle = C.ink; g.fillRect(0, 148, CW, 4);
+  g.font = 'italic 500 92px "Cormorant Garamond", "Anuphan", serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillText('hello!', CW / 2, 80);
+  // little stars
+  g.font = '40px "Cormorant Garamond", "Anuphan", serif'; g.fillText('✦', 90, 56); g.fillText('✧', CW - 96, 104);
+  // photo
+  const pw = 250, ph = 275, px = (CW - pw) / 2, py = 190;
+  g.save(); g.fillStyle = C.ink; roundRect(g, px + 8, py + 8, pw, ph, 28); g.fill(); g.restore();
+  g.save(); roundRect(g, px, py, pw, ph, 28); g.clip();
+  g.fillStyle = C.lilac; g.fillRect(px, py, pw, ph);
+  if (photo.complete && photo.naturalWidth) {
+    const s = Math.max(pw / photo.naturalWidth, ph / photo.naturalHeight);
+    const iw = photo.naturalWidth * s, ih = photo.naturalHeight * s;
+    g.drawImage(photo, px + (pw - iw) / 2, py + (ph - ih) / 2, iw, ih);
+  }
+  g.restore();
+  g.lineWidth = 5; g.strokeStyle = C.ink; roundRect(g, px, py, pw, ph, 28); g.stroke();
+  // name
+  g.fillStyle = C.ink; g.textAlign = 'center';
+  g.font = '600 66px "Cormorant Garamond", "Anuphan", serif'; g.fillText('Chophaka Choknak', CW / 2, 522);
+  g.font = '500 34px "Cormorant Garamond", "Anuphan", serif'; g.globalAlpha = .8; g.fillText('ช่อผกา จอกนาค', CW / 2, 574); g.globalAlpha = 1;
+  g.fillStyle = 'rgba(91,58,41,.25)'; g.fillRect(70, 615, CW - 140, 2); g.fillStyle = C.ink;
+  // rows: nickname + year side by side, then role, then university
+  const rows = TEXT[lang].rows, valFont = '500 31px "DM Sans", Anuphan, sans-serif';
+  const field = (k, v, x, y, w) => {
+    g.textAlign = 'left';
+    g.font = '500 23px "DM Sans", Anuphan, sans-serif'; g.globalAlpha = .7; g.fillText(lang === 'en' ? k.toUpperCase() : k, x, y); g.globalAlpha = 1;
+    g.font = valFont; return wrap(g, v, x, y + 38, w, 38);
+  };
+  field(rows[0][0], rows[0][1], 70, 655, 300);
+  field(rows[1][0], rows[1][1], CW / 2 + 20, 655, 300);
+  field(rows[2][0], rows[2][1], 70, 750, CW - 140);
+  field(rows[3][0], rows[3][1], 70, 845, CW - 140);
+  // footer chip
+  g.fillStyle = C.mint; roundRect(g, 0, CH - 64, CW, 64, 0); g.fill();
+  g.fillStyle = C.ink; g.fillRect(0, CH - 66, CW, 4);
+  g.font = '500 24px "DM Sans", Anuphan, sans-serif'; g.textAlign = 'center'; g.fillText('namtan@portfolio:~$', CW / 2, CH - 32);
+  return cv;
+}
+
+function drawBack() {
+  const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH;
+  const g = cv.getContext('2d');
+  // pastel stripes
+  const cols = [C.pink, C.paper, C.lilac, C.paper, C.mint, C.paper, C.butter, C.paper];
+  const sw = 64;
+  g.save(); g.translate(CW / 2, CH / 2); g.rotate(-Math.PI / 6);
+  for (let i = -30; i < 30; i++) { g.fillStyle = cols[(i + 300) % cols.length]; g.fillRect(i * sw, -CH, sw, CH * 2); }
+  g.restore();
+  g.fillStyle = 'rgba(255,250,246,.92)'; roundRect(g, 90, CH / 2 - 170, CW - 180, 340, 36); g.fill();
+  g.lineWidth = 5; g.strokeStyle = C.ink; g.stroke();
+  g.fillStyle = C.ink; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.font = 'italic 500 80px "Cormorant Garamond", "Anuphan", serif'; g.fillText('Portfolio', CW / 2, CH / 2 - 70);
+  g.font = '600 52px "Cormorant Garamond", "Anuphan", serif'; g.fillText('Chophaka Choknak', CW / 2, CH / 2 + 20);
+  g.font = '500 28px "DM Sans", Anuphan, sans-serif'; g.fillText('Fullstack Developer Intern', CW / 2, CH / 2 + 90);
+  return cv;
+}
+
+const frontTex = new THREE.CanvasTexture(document.createElement('canvas'));
+const backTex = new THREE.CanvasTexture(document.createElement('canvas'));
+for (const t of [frontTex, backTex]) { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; t.flipY = false; }
+function paintCards() {
+  frontTex.image = drawFront(); frontTex.needsUpdate = true;
+  backTex.image = drawBack(); backTex.needsUpdate = true;
+}
+
+const cardMat = (t) => new THREE.MeshPhysicalMaterial({
+  map: t, roughness: 0.9, clearcoat: 1, clearcoatRoughness: 0.08, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.25,
+});
+
+/* ---------- load ---------- */
+const fontsReady = Promise.all(['600 66px "Cormorant Garamond"', 'italic 500 92px "Cormorant Garamond"', '500 34px "Anuphan"', '500 31px "DM Sans"', '500 31px Anuphan']
+  .map(f => document.fonts.load(f, 'Aaกข'))).catch(() => {});
+const photoReady = new Promise(r => { if (photo.complete) r(); photo.onload = photo.onerror = r; });
+
+const gltf = await new GLTFLoader().loadAsync('model/badge.glb?v=4');
+// brown "sticker" outline: a back-face shell pushed out along the normals
+const outline = new THREE.MeshBasicMaterial({ color: C.ink, side: THREE.BackSide });
+outline.onBeforeCompile = s => {
+  s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normalize(normal) * 0.0035;');
+};
+const shells = [], straps = [];
+gltf.scene.traverse(c => {
+  if (!c.isMesh) return;
+  if (c.material.name === 'Strap') straps.push(c);
+  else if (c.material.name === 'CardFront') c.material = cardMat(frontTex);
+  else if (c.material.name === 'CardBack') c.material = cardMat(backTex);
+  else shells.push(c);
+});
+for (const m of shells) { const s = new THREE.Mesh(m.geometry, outline); m.add(s); }
+gltf.scene.traverse(c => { if (c.isMesh && c.material !== outline) c.castShadow = true; });
+const strapMat = straps[0].material;
+straps.forEach(m => m.removeFromParent());       // rebuilt every frame from the rope simulation
+badge.add(gltf.scene);
+badge.updateMatrixWorld(true);
+for (const [name, g] of [['Crimp', upper], ['Clasp', upper], ['Ring', ringG]]) g.attach(gltf.scene.getObjectByName(name));
+await Promise.all([fontsReady, photoReady]);
+paintCards();
+document.getElementById('loading').remove();
+
+/* ---------- language ---------- */
+const hint = document.getElementById('hint');
+function setLang(l) {
+  lang = l; document.documentElement.lang = l;
+  document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+  hint.textContent = TEXT[l].hint; paintCards();
+}
+document.querySelectorAll('[data-lang]').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
+setLang('th');
+
+/* ---------- lanyard physics (verlet rope) ----------
+   Two straps hang from fixed points above the screen and meet at the crimp.
+   The badge is a stick from the crimp down to its centre of mass, so it swings,
+   twists toward the camera and drags the straps with it. */
+const V3 = THREE.Vector3;
+const GRAV = new V3(0, -9.8, 0);
+const CRIMP = new V3(0, 0.09, 0), COM = new V3(0, -0.36, 0);   // badge space
+const JA = new V3(0, -0.019, 0), JB = new V3(0, -0.07, 0);     // joints: big ring ↔︎ small ring, small ring ↔︎ card slot
+const ANCH = [new V3(-0.16, 1.4, 0), new V3(0.16, 1.4, 0)];
+const ZOFF = [0.0045, -0.0045];                                  // keeps the two straps apart
+const N = 32, SEG = 1.37 / N;
+const pts = [], links = [];
+const P = (v, inv) => { const o = { p: v.clone(), q: v.clone(), inv }; pts.push(o); return o; };
+const crimp = P(CRIMP, 0.5), jA = P(JA, 0.6), jB = P(JB, 0.6), com = P(COM, 0.12);   // the card is much heavier than the strap
+const stick = (a, b, A, B, k = 1) => links.push({ a, b, len: A.distanceTo(B), k, rope: false });
+stick(crimp, jA, CRIMP, JA); stick(jA, jB, JA, JB); stick(jB, com, JB, COM);   // three rigid links, two free joints
+stick(crimp, jB, CRIMP, JB, 0.015); stick(jA, com, JA, COM, 0.015);         // a little friction in each joint
+const chains = ANCH.map(A => {
+  const c = [P(A, 0)];
+  for (let i = 1; i < N; i++) c.push(P(A.clone().lerp(CRIMP, i / N), 1));
+  c.push(crimp);
+  for (let i = 0; i < N; i++) links.push({ a: c[i], b: c[i + 1], len: SEG, k: 1, rope: true });
+  for (let i = 0; i < N - 1; i++) links.push({ a: c[i], b: c[i + 2], len: SEG * 2, k: 0.02, rope: true });  // fabric resists bending
+  for (let i = 0; i < N - 2; i++) links.push({ a: c[i], b: c[i + 3], len: SEG * 3, k: 0.008, rope: true });
+  // the strap leaves the crimp straight along the badge, so it never splits away from it
+  links.push({ a: c[N - 1], b: jA, len: CRIMP.distanceTo(JA) + SEG, k: 1, rope: false });
+  return c;
+});
+
+const d = new V3();
+let grab = null, breezeOn = !reduce;
+const GRAB_UP = new V3().subVectors(JB, COM);
+function step(h, t) {
+  for (const o of pts) {
+    if (!o.inv) continue;
+    d.subVectors(o.p, o.q).multiplyScalar(0.985);                // air drag
+    o.q.copy(o.p);
+    o.p.add(d).addScaledVector(GRAV, h * h);
+  }
+  if (breezeOn && !grab) com.p.x += Math.sin(t * 0.7) * 0.04 * h * h;   // gentle breeze, as an acceleration so substeps don't amplify it
+  if (grab) {                                  // hold the card upright by its sides; the straps follow
+    com.p.lerp(grab.target, 0.25);
+    jB.p.lerp(v.copy(grab.target).add(GRAB_UP), 0.25);
+  }
+  for (let it = 0; it < 30; it++) for (const L of links) {
+    d.subVectors(L.b.p, L.a.p);
+    const len = d.length(); if (len < 1e-7) continue;
+    if (L.rope && len < L.len) continue;                         // a strap can go slack, never stretch
+    const w = L.a.inv + L.b.inv; if (!w) continue;
+    const c = (len - L.len) / len / w * L.k;
+    L.a.p.addScaledVector(d, L.a.inv * c);
+    L.b.p.addScaledVector(d, -L.b.inv * c);
+  }
+}
+
+/* strap meshes: a flat box swept along each chain */
+const W = 0.05, TH = 0.0035, Z = new V3(0, 0, 1);
+// straps get a thinner, rosier edge so overlapping straps read as one folded band
+const strapOutline = new THREE.MeshBasicMaterial({ color: 0xcf8fa6, side: THREE.BackSide });
+strapOutline.onBeforeCompile = s => {
+  s.vertexShader = s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\ntransformed += normalize(normal) * 0.0018;');
+};
+const ribbons = chains.map((c, ci) => {
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(c.length * 4 * 3), 3));
+  const idx = [];
+  for (let i = 0; i < c.length - 1; i++) for (let k = 0; k < 4; k++) {
+    const a = i * 4 + k, b = i * 4 + (k + 1) % 4, a2 = a + 4, b2 = b + 4;
+    idx.push(a, b, b2, a, b2, a2);
+  }
+  idx.push(0, 2, 1, 0, 3, 2);
+  g.setIndex(idx);
+  const m = new THREE.Mesh(g, strapMat); m.frustumCulled = false; m.castShadow = true;
+  const sh = new THREE.Mesh(g, strapOutline); sh.frustumCulled = false; m.add(sh);
+  scene.add(m);
+  return { c, g, z: ZOFF[ci] };
+});
+const tan = new V3(), side = new V3(), nrm = new V3(), v = new V3(), base = new V3();
+const bUp = new V3(), BLEND = 5;
+function updateRibbons() {
+  bUp.set(0, 1, 0).applyQuaternion(upper.quaternion);
+  for (const { c, g, z } of ribbons) {
+    const pos = g.attributes.position.array, last = c.length - 1;
+    for (let i = 0; i < c.length; i++) {
+      // rope frame; tangent always points down the strap (toward the crimp) so the ribbon never twists
+      tan.subVectors(c[Math.min(i + 1, last)].p, c[Math.max(i - 1, 0)].p).normalize();
+      base.copy(c[i].p);
+      // last few rings ease into the badge's own axis so the strap slides straight into the crimp
+      const s = Math.min(1, Math.max(0, (i - (last - BLEND)) / BLEND)), e = s * s * (3 - 2 * s);
+      if (e > 0) {
+        tan.lerp(v.copy(bUp).negate(), e).normalize();
+        v.copy(crimp.p).addScaledVector(bUp, i === last ? -0.014 : (last - i) * SEG);
+        base.lerp(v, e);
+      }
+      side.crossVectors(tan, Z).normalize();
+      nrm.crossVectors(side, tan).normalize();
+      [[-1, 1], [1, 1], [1, -1], [-1, -1]].forEach(([sx, sz], k) => {
+        v.copy(base).addScaledVector(side, sx * W / 2).addScaledVector(nrm, sz * TH / 2 + z);
+        pos.set([v.x, v.y, v.z], (i * 4 + k) * 3);
+      });
+    }
+    g.attributes.position.needsUpdate = true;
+    g.computeVertexNormals();
+  }
+}
+
+/* badge follows the crimp → centre-of-mass stick; flip/turn on top of that */
+let flip = 0, flipTarget = 0, mouseX = 0;
+const qA = new THREE.Quaternion(), qY = new THREE.Quaternion(), DOWN = new V3(0, -1, 0), UP = new V3(0, 1, 0);
+function hang(obj, pivot, top, bottom, yaw) {        // pivot (model space) sits on `top`, hangs toward `bottom`
+  d.subVectors(bottom, top).normalize();
+  qA.setFromUnitVectors(DOWN, d);
+  qY.setFromAxisAngle(UP, yaw);
+  obj.quaternion.copy(qA).multiply(qY);
+  obj.position.copy(top).sub(v.copy(pivot).applyQuaternion(obj.quaternion));
+}
+function placeBadge() {
+  hang(upper, CRIMP, crimp.p, jA.p, 0);
+  hang(ringG, JA, jA.p, jB.p, flip * 0.5);              // the small ring twists half-way as the card turns
+  hang(badge, JB, jB.p, com.p, flip);
+}
+
+/* ---------- grab, throw, click to flip ---------- */
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(), hit = new V3();
+let downAt = null;
+function pointerOnPlane(e) {
+  ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  return ray;
+}
+canvas.addEventListener('pointerdown', e => {
+  const r = pointerOnPlane(e);
+  if (!r.intersectObject(badge, true).length) return;            // only the badge can be grabbed
+  plane.set(Z, -com.p.z);
+  r.ray.intersectPlane(plane, hit);
+  grab = { offset: com.p.clone().sub(hit), target: com.p.clone() };
+  downAt = { x: e.clientX, y: e.clientY, moved: 0 };
+  canvas.setPointerCapture(e.pointerId); canvas.classList.add('drag');
+});
+canvas.addEventListener('pointermove', e => {
+  mouseX = (e.clientX / innerWidth) * 2 - 1;
+  if (!grab) return;
+  downAt.moved = Math.max(downAt.moved, Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y));
+  if (pointerOnPlane(e).ray.intersectPlane(plane, hit)) {
+    grab.target.copy(hit).add(grab.offset);
+    grab.target.x = THREE.MathUtils.clamp(grab.target.x, -0.9, 0.9);   // keep it on screen
+    grab.target.y = THREE.MathUtils.clamp(grab.target.y, -0.9, -0.1);
+  }
+});
+const release = () => {
+  if (grab && downAt.moved < 6) flipTarget = flipTarget === 0 ? Math.PI : 0;   // a click flips the card
+  if (grab) {                                                      // cap the throw so it can't fly off
+    for (const o of [com, jB, jA, crimp]) {
+      d.subVectors(o.p, o.q); const sp = d.length(), MAX = 0.005;
+      if (sp > MAX) o.q.copy(o.p).addScaledVector(d, -MAX / sp);
+    }
+  }
+  grab = null; canvas.classList.remove('drag');
+};
+canvas.addEventListener('pointerup', release);
+canvas.addEventListener('pointercancel', release);
+
+/* let the rope settle before the first frame is shown */
+for (let i = 0; i < 240; i++) step(1 / 180, 0);
+for (const o of pts) o.q.copy(o.p);
+
+const clock = new THREE.Clock();
+renderer.setAnimationLoop(() => {
+  const dt = Math.min(clock.getDelta(), 1 / 30), t = clock.elapsedTime;
+  for (let s = 0; s < 4; s++) step(dt / 4, t);
+  flip = reduce ? flipTarget : flip + (flipTarget + mouseX * 0.25 - flip) * Math.min(1, dt * 5);
+  placeBadge(); updateRibbons();
+  renderer.render(scene, camera);
+});
+if (!reduce) { com.p.x += 0.02; }                                  // a little nudge so it is alive on load
+window.__badge = { com, crimp, setLang, ready: true };
+</script>
+</body>
+</html>

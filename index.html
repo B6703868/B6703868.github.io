@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<script>matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.classList.add("pt-in")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chophaka Choknak | Portfolio</title>
+<meta name="description" content="Portfolio of Chophaka Choknak, applying for a Fullstack Developer Intern co-op.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Anuphan:wght@300..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css?v=26">
+<style>
+  /* ---------- hero: badge hangs between NAM | TAN ---------- */
+  .hero { position: relative; height: max(100vh, 760px); overflow: hidden; background: var(--paper-2); }
+  .slab { position: absolute; left: 5%; right: 5%; top: 37%; bottom: 7%; background: var(--slab); border-radius: 4px; }
+  .giant {
+    position: absolute; top: 25%; margin: 0; font: 500 clamp(96px, 17.5vw, 290px)/.82 var(--display); letter-spacing: -.02em; color: var(--ink); user-select: none;
+  }
+  .hero .giant { line-height: .82; letter-spacing: -.02em; }  /* beat the :lang(th) h1 / p line-heights so NAM and TAN share a baseline */
+  .giant.l { left: 4.2%; }
+  .giant.r { right: 4.2%; }
+  /* both words hang off the centre (the lanyard) with the same gap, so TAN sits as close as NAM, at every width */
+  .giant.l { left: auto; right: calc(50% + .3em); }
+  .giant.r { right: auto; left: calc(50% + .3em); }
+  .ghost-word {   /* faint outlined word in the slab, like a watermark */
+    position: absolute; left: 50%; top: 52%; transform: translateX(-50%); margin: 0;
+    font: 600 clamp(70px, 13vw, 200px)/1 var(--display); letter-spacing: -.02em;
+    color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.75); white-space: nowrap; pointer-events: none;
+  }
+  .badge-frame {
+    position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: min(620px, 56vw); height: 100%;
+    border: 0; background: transparent; z-index: 5; filter: grayscale(1) contrast(1.06);
+  }
+  .hero-hint { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); z-index: 6; color: var(--mute); white-space: nowrap; pointer-events: none; }
+  .col { position: absolute; z-index: 6; top: 59%; width: min(25vw, 330px); }
+  .col.l { left: 8%; }
+  .col.r { right: 8%; }
+  .col h2 { margin: 0 0 10px; font: 600 12px var(--body); letter-spacing: .12em; text-transform: uppercase; }
+  .col p { margin: 0 0 18px; font-size: 14.5px; line-height: 1.55; }
+  .col b { font-weight: 600; }
+  .btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .id-table { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: baseline; }
+  .id-table dt { color: var(--mute); }
+  .id-table dd { margin: 0; font: 600 18px/1.3 var(--display); text-align: right; }
+  .id-table .big { font-size: 22px; letter-spacing: -.01em; line-height: 1.1; }
+  .side-word {
+    position: absolute; z-index: 6; left: 1.4%; top: 50%; transform: translateY(-50%) rotate(180deg);
+    writing-mode: vertical-rl; color: var(--mute);
+  }
+  .corner { position: absolute; z-index: 6; display: flex; align-items: center; gap: 12px; }
+  .corner.tl { left: 8%; top: 22%; }
+  .corner.tr { right: 8%; top: 21%; text-align: right; font: italic 500 19px/1.35 var(--display); }
+  .star { position: absolute; z-index: 6; right: 7%; bottom: 9%; width: 40px; height: auto; }
+
+  /* ---------- skills: scrapbook page ---------- */
+  .scrap { position: relative; background: var(--paper) var(--noise); padding: clamp(80px, 10vw, 140px) 6% clamp(80px, 9vw, 120px); overflow: hidden; }
+  .scrap-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(32px, 6vw, 90px); max-width: 1180px; margin: 0 auto; align-items: start; }
+  .hello { position: relative; }
+  .hello .script { display: block; font-size: clamp(84px, 11vw, 150px); line-height: .9; color: var(--red); margin: 0 0 0 -6px; }
+  .hello .tag {
+    display: inline-block; margin-top: 6px; padding: 3px 14px; border-radius: 999px; border: 1px solid var(--red);
+    color: var(--red); font: 500 13px var(--body);
+  }
+  .sec-title { font: 500 clamp(44px, 5.4vw, 70px)/1.25 var(--display); letter-spacing: -.01em; margin: 46px 0 18px; }
+  .groups { display: grid; gap: 16px; }
+  .groups h3 { margin: 0 0 8px; font: 500 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--mute); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { padding: 2px 12px; border-radius: 999px; background: #3d3c39; color: #fff; font: 500 13.5px var(--body); }
+  .chip.line { background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+  /* top skills as keyboard keycaps: a dark base, a slightly domed top, short name top-left, full name bottom-left.
+     Colours run ink / crimson / paper; pressing sinks the top into the base (the click sound comes from motion.js) */
+  .stars { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; }
+  .s6 {
+    --top: linear-gradient(160deg, #3a3936, #161514 70%); --base: #050505; --txt: #f7f6f3;
+    position: relative; display: block; width: 78px; height: 80px; padding: 3px 4px 9px; border-radius: 12px; cursor: pointer;
+    background: var(--base); box-shadow: 0 8px 14px rgba(0,0,0,.2), 0 1px 0 rgba(255,255,255,.4) inset;
+    transition: transform .15s var(--ease-out), box-shadow .15s;
+  }
+  .s6 b {
+    display: flex; flex-direction: column; justify-content: space-between; height: 100%; padding: 7px 8px 6px; border-radius: 9px;
+    background: var(--top); color: var(--txt); font: 600 19px/1 var(--display); letter-spacing: -.01em;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.16), inset 0 -2px 4px rgba(0,0,0,.25);
+    transition: translate .12s var(--ease-out);
+  }
+  .s6 small { font: 500 11px/1.1 var(--sans); letter-spacing: 0; opacity: .8; white-space: nowrap; }   /* readable full name, sentence case so JavaScript fits */
+  .s6:nth-child(3n+2) { --top: linear-gradient(160deg, #d4283a, #9e1422 70%); --base: #5c0a13; }
+  .s6:nth-child(3n) { --top: linear-gradient(160deg, #ffffff, #e9e7e2 70%); --base: #b9b6ae; --txt: var(--ink); }
+  .s6:hover { transform: translateY(-2px); box-shadow: 0 12px 18px rgba(0,0,0,.22), 0 1px 0 rgba(255,255,255,.4) inset; }
+  .s6:active { transform: translateY(1px); box-shadow: 0 3px 6px rgba(0,0,0,.2); }
+  .s6:active b, .s6.down b { translate: 0 4px; }
+  .s6.down { transform: translateY(1px); box-shadow: 0 3px 6px rgba(0,0,0,.2); }
+  /* photo booth: plate rendered in Blender (blender/make_photobooth.py); the strip is clipped at the slot line
+     (52.1% of the plate image height) and slides out as the section scrolls into view (site.js-free: inline script below) */
+  .photo-wrap { position: relative; justify-self: center; width: 460px; margin-top: 10px; }
+  .booth { position: relative; width: 460px; height: calc(460px * 400 / 1200 * .521 + var(--strip-h, 664px)); }
+  .booth .plate { position: relative; z-index: 2; width: 100%; height: auto; filter: drop-shadow(0 10px 14px rgba(0,0,0,.22)); pointer-events: none; }
+  .booth .out { position: absolute; z-index: 3; left: 50%; top: calc(460px * 400 / 1200 * .521); width: 330px; transform: translateX(-50%); bottom: -60px; overflow: hidden; padding: 0 25px; }
+  .strip { --p: 0; background: #fbfaf8; padding: 12px 12px 6px; box-shadow: 0 16px 30px rgba(0,0,0,.18), 0 1px 0 rgba(0,0,0,.05);
+    transform: translateY(calc((1 - var(--p)) * -100%)) rotate(calc((1 - var(--p)) * 1.2deg)); will-change: transform; }
+  .strip figure { margin: 0 0 10px; aspect-ratio: 4 / 3; overflow: hidden; background: #e9e6e1; }
+  .strip img { width: 100%; height: 100%; object-fit: cover; }
+  .strip .f1 img { object-position: 50% 16%; }
+  .strip .f2 img { object-position: 50% 30%; transform: scale(1.35); transform-origin: 50% 22%; filter: grayscale(1) contrast(1.08); }
+  .strip .f3 { background: #d4d2cc; }
+  .strip .f3 img { object-position: 50% 12%; filter: grayscale(1) contrast(1.1); mix-blend-mode: multiply; }
+  .strip p { margin: 0; text-align: center; font: italic 500 30px/1.3 var(--script); color: var(--ink); }
+  .booth .deco.earphones { z-index: 1; left: -125px; top: 34%; width: 300px; transform: rotate(-8deg); filter: drop-shadow(0 3px 4px rgba(0,0,0,.32)); }
+  .rstar { position: absolute; width: 46px; height: 46px; background: var(--red); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
+  .rstar.a { z-index: 4; top: 150px; left: -10px; transform: rotate(-14deg); }
+  .rstar.b { z-index: 4; bottom: 30px; right: 20px; width: 60px; height: 60px; transform: rotate(12deg); }
+  .labels { position: absolute; z-index: 5; right: -20px; top: 300px; display: grid; gap: 6px; justify-items: end; }
+  .labels span { background: var(--red); color: #fff; padding: 2px 12px; border-radius: 999px; font: 500 13px var(--body); transform: rotate(-4deg); }
+
+  /* ---------- decorations (img/deco, cut out by blender/cutout.py) ---------- */
+  .deco { position: absolute; pointer-events: none; user-select: none; height: auto; }
+  .deco.inv { filter: invert(1); }
+  .hero .deco.spark { z-index: 6; left: 19%; top: 15%; width: 54px; transform: rotate(-8deg); }
+  .scrap .deco.flowers { z-index: 1; right: -120px; top: -110px; width: 300px; opacity: .9; transform: rotate(14deg); }
+  .scrap .deco.quote { left: calc(6% + 190px); top: clamp(62px, 8vw, 112px); width: 46px; opacity: .9; transform: rotate(4deg); }
+  .scrap .deco.pens { left: 2%; bottom: -4px; width: 240px; transform: scaleX(-1); }  /* the source photo crops the pens at its lower edge: line that edge up with the section edge */
+  .scrap { padding-bottom: clamp(160px, 17vw, 250px) !important; }
+  .folder-sec .deco.spark { right: 9%; top: 14%; width: 70px; transform: rotate(10deg); }
+  .folder-sec .deco.ast { left: 12%; bottom: 12%; width: 38px; transform: rotate(18deg); }
+  .foot .deco.link { right: 6%; top: 52px; width: 46px; transform: rotate(-12deg); }
+  @media (min-width: 821px) { .foot .deco.link { right: auto; left: 46vw; top: 196px; } }   /* beside "Let's work", not alone above the list */
+  .foot .deco.typewriter { right: 3%; bottom: 150px; width: 200px; transform: rotate(-8deg); }
+  @media (max-width: 820px) { .deco.pens, .deco.typewriter, .deco.flowers { display: none; } }
+
+  /* ---------- projects teaser: a folder spilling cards ---------- */
+  .folder-sec { position: relative; background: #121212; color: #eee; padding: 120px 6% 110px; overflow: hidden; text-align: center; }
+  .folder-sec::before { content: ""; position: absolute; left: 50%; top: 46%; width: 900px; height: 600px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255,255,255,.12), transparent); pointer-events: none; }
+  .dark-pill { display: inline-block; padding: 10px 26px; border-radius: 999px; background: #3a3a3a; font: 600 12px var(--body); letter-spacing: .16em; text-transform: uppercase; }
+  .stage { position: relative; height: 520px; max-width: 760px; margin: 40px auto 0; }
+  .fcard {
+    position: absolute; left: 50%; bottom: 150px; width: 210px; aspect-ratio: 3/4; border-radius: 16px; overflow: hidden;
+    background: #d9d9d9; transform-origin: 50% 110%; box-shadow: 0 20px 40px rgba(0,0,0,.45);
+    transition: transform .45s cubic-bezier(.2,.8,.2,1), filter .4s;
+    filter: grayscale(1);
+    /* --p (0..1, set from scroll) fans the cards out of the folder; --h (hover) spreads them further */
+    --dx: calc(var(--x) + (var(--x2) - var(--x)) * var(--h, 0));
+    --dy: calc(var(--y) + (var(--y2) - var(--y)) * var(--h, 0));
+    --dr: calc(var(--r) + (var(--r2) - var(--r)) * var(--h, 0));
+    transform: translateX(-50%) translate(calc(var(--dx) * var(--p, 1)), calc(var(--dy) * var(--p, 1) + (1 - var(--p, 1)) * 130px)) rotate(calc(var(--dr) * var(--p, 1)));
+  }
+  .fcard img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .fcard span { position: absolute; left: 0; right: 0; top: 0; padding: 9px 12px 8px; background: rgba(14,14,14,.86);   /* on the top edge: the part that stays above the folder */ font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #fff; text-align: left; }
+  .fcard:nth-child(1) { --x: -190px; --y: 10px;  --r: -17deg; --x2: -250px; --y2: -30px;  --r2: -22deg; }
+  .fcard:nth-child(2) { --x: -62px;  --y: -40px; --r: -5deg;  --x2: -84px;  --y2: -100px; --r2: -7deg; }
+  .fcard:nth-child(3) { --x: 66px;   --y: -30px; --r: 7deg;   --x2: 88px;   --y2: -90px;  --r2: 9deg; }
+  .fcard:nth-child(4) { --x: 190px;  --y: 14px;  --r: 19deg;  --x2: 252px;  --y2: -24px;  --r2: 24deg; }
+  @media (hover: hover) { .stage:hover { --h: 1; } }
+  .fcard:hover { filter: none; z-index: 3; }
+  /* folder = two renders of one Blender model (lab/folder-3d): the back with its tab behind the cards, the front panel in front */
+  .folder { position: absolute; left: calc(50% - 215px); bottom: -6px; width: 430px; aspect-ratio: 1100 / 924; pointer-events: none; }  /* no transform/z-index: children must stack with the cards */
+  .folder img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .folder .back { z-index: 0; }
+  .folder .front { z-index: 4; filter: drop-shadow(0 -8px 16px rgba(0,0,0,.45)); }
+  .folder .count { position: absolute; z-index: 5; left: 0; right: 0; top: 34%; color: #f2f2f2; font: 500 70px/1 var(--display); letter-spacing: -.02em; }
+  .folder .mono { position: absolute; z-index: 5; left: 0; right: 0; top: 57%; color: #d4d4d4; font-size: 13px; }
+  /* a black cat inside the folder: ears peek over the front panel, rising as the folder opens */
+  .folder .ears { position: absolute; z-index: 3; left: 64%; top: 9%; width: 22%; transform: translateY(calc((1 - var(--p, 1)) * 34px)); transition: transform .45s cubic-bezier(.2,.8,.2,1); }
+  .fcard { z-index: 2; }
+  .folder-sec h2 { margin: 34px 0 4px; font: 500 30px/1.35 var(--display); }
+  .folder-sec p { margin: 0 0 26px; color: #9a9a9a; font-size: 14px; }
+  .folder-sec .btn { border-color: #eee; color: #eee; }
+  .folder-sec .btn:hover { background: #eee; color: #111; }
+  .aside { position: absolute; top: 72%; max-width: 160px; color: #8a8a8a; text-align: left; }
+  .aside.l { left: 8%; } .aside.r { right: 8%; text-align: right; }
+
+  /* ---------- content creator: dark section, big numbers ---------- */
+  .creator { position: relative; overflow: hidden; background: #121212; color: #eee; padding: 120px 6% 120px; }
+  .creator::before { content: ""; position: absolute; left: 30%; top: 40%; width: 900px; height: 600px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255,255,255,.09), transparent); pointer-events: none; }
+  .creator-in { position: relative; max-width: 1180px; margin: 0 auto; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); margin: 44px 0 40px; border-top: 1px solid #333; }
+  .stats div { padding: 26px 0 0; border-right: 1px solid #333; padding-left: 22px; }
+  .stats div:first-child { padding-left: 0; }
+  .stats div:last-child { border-right: 0; }
+  .stats b { display: block; font: 500 clamp(64px, 8vw, 120px)/1 var(--display); letter-spacing: -.02em; }
+  .stats div:nth-child(2) b { color: #e0465a; }
+  .stats span { display: block; margin-top: 12px; color: #a3a3a3; font-size: 12px; }
+  .creator-row { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(32px, 6vw, 90px); align-items: start; }
+  .creator-row p { margin: 0 0 26px; font-size: 16px; color: #cfcfcf; max-width: 34em; }
+  .creator .btn { border-color: #eee; color: #eee; }
+  .creator .btn:hover { background: #eee; color: #111; }
+  .brands { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .brands figure { margin: 0; transition: transform .35s; }
+  .brands figure:hover { transform: translateY(-4px) rotate(-2deg); }
+  .brands figure { cursor: pointer; }
+  .brands .logo { display: block; aspect-ratio: 1; border-radius: 12px; overflow: hidden; background: #fff; filter: grayscale(1); opacity: .85; transition: filter .35s, opacity .35s; }
+  .brands figure:hover .logo, .brands figure.on .logo { filter: none; opacity: 1; }   /* real brand colours on hover, or tap/click to keep them */
+  .brands img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .brands figcaption { margin-top: 10px; text-align: center; color: #8a8a8a; }
+  .creator .deco.spark { right: 6%; top: 70px; width: 64px; transform: rotate(10deg); }
+
+  /* ---------- education + languages: two index cards ---------- */
+  .facts { position: relative; background: var(--paper-2); padding: 110px 6% 64px; overflow: hidden; }
+  .facts-grid { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: 1.4fr 1fr; gap: 28px; align-items: stretch; }
+  .sheet { position: relative; background: #fff; padding: 34px 34px 30px; border-radius: 4px; box-shadow: 0 14px 30px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05); }
+  .sheet .mono { color: var(--mute); }
+  .sheet h2 { margin: 6px 0 22px; font: 500 clamp(36px, 4vw, 52px)/1.2 var(--display); }
+  .sheet .uni { margin: 0 0 8px; font: 600 clamp(22px, 2vw, 28px)/1.35 var(--display); }
+  .sheet p { margin: 0 0 10px; font-size: 15px; }
+  .sheet .focus { margin-top: 18px; padding-top: 16px; border-top: 1px solid #e2e0da; color: var(--mute); }
+  .langs { list-style: none; margin: 0; padding: 0; }
+  .langs li { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 14px 0; border-bottom: 1px solid #e2e0da; }
+  .langs li:last-child { border-bottom: 0; }
+  .langs b { font: 500 clamp(26px, 2.6vw, 34px)/1.3 var(--display); }
+  .langs span { padding: 2px 12px; border-radius: 999px; background: var(--red); color: #fff; font: 500 13px var(--body); white-space: nowrap; }
+  .facts .deco.ast { left: 47%; top: 120px; width: 34px; transform: rotate(16deg); }
+
+  .facts-head { max-width: 1180px; margin: 0 auto 40px; display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+  .facts-head h2 { margin: 0; font: 500 clamp(48px, 6vw, 84px)/1.1 var(--display); letter-spacing: -.02em; }
+  :lang(th) .facts-head h2 { line-height: 1.35; }
+  .facts-head p { margin: 0 0 10px; color: var(--mute); }
+  .links > div { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 12px 0; border-bottom: 1px solid #cfcdc7; font: 500 20px/1.4 var(--display); }
+  .links .copy { border: 1px solid var(--ink); background: transparent; border-radius: 999px; padding: 3px 12px; font: 500 12px var(--body); cursor: pointer; }
+  .links .copy:hover, .links .copy.done { background: var(--ink); color: var(--paper-2); }
+  .links .mail a { text-decoration: none; }
+  /* Thai lines (Anuphan) look larger and heavier than Cormorant at the same size; bring them in line */
+
+  .links .mail a:hover { color: var(--red); }
+
+  /* ---------- footer ---------- */
+  .foot { position: relative; background: var(--paper-2); padding: 110px 6% 0; overflow: hidden; }
+  .foot-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; max-width: 1180px; margin: 0 auto; align-items: end; }
+  .foot h2 { margin: 0; font: 500 clamp(56px, 8.6vw, 128px)/.95 var(--display); letter-spacing: -.02em; }
+  .foot h2 em { font: italic 500 1em var(--script); letter-spacing: 0; color: var(--red); }
+  .links { display: grid; gap: 2px; }
+  .links > a { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid #cfcdc7; text-decoration: none; font: 500 20px/1.4 var(--display); }
+  .links > a:hover { color: var(--red); }
+  .links small { color: var(--mute); font: 400 11px var(--mono); letter-spacing: .12em; text-transform: uppercase; }
+  .wordmark { margin: 80px 0 -0.24em; text-align: center; font: 600 clamp(40px, 16.5vw, 300px)/1 var(--display);   /* min 40px: at 70px the word ran off a phone screen */ letter-spacing: -.02em; color: var(--slab); user-select: none; white-space: nowrap; }
+  .meta-row { display: flex; justify-content: space-between; max-width: 1180px; margin: 0 auto; padding: 26px 0; color: var(--mute); }
+
+  @media (max-width: 1080px) {   /* up to iPad landscape: the side columns are too narrow beside the badge, so stack like a phone */
+    /* the badge keeps a screen-tall stage; the intro, status and buttons follow underneath in normal flow */
+    .hero { --stage: max(100vh, 760px); height: auto; padding: var(--stage) 6% 64px; }
+    .giant { top: calc(var(--stage) * .15); font-size: 18.5vw; }   /* NAM + gap + TAN fit inside the screen */
+    .badge-frame { width: 100vw; height: var(--stage); }
+    .slab { top: calc(var(--stage) * .30); bottom: auto; height: calc(var(--stage) * .63); }
+    .ghost-word { top: calc(var(--stage) * .52); }
+    .hero-hint { bottom: auto; top: calc(var(--stage) * .86); }
+    .hero .deco.spark { left: auto; right: 7%; top: calc(var(--stage) * .085); width: 40px; }
+    .corner.tl, .col.r, .side-word, .star { display: none; }
+    .corner.tr { position: relative; right: auto; top: auto; display: block; margin: 0 0 22px 20px; text-align: left; font-size: 18px; }
+    .corner.tr::before { right: auto; left: -20px; }
+    .col.l { position: static; width: auto; max-width: 560px; }
+    .col p { font-size: 15px; }
+  }
+  @media (max-width: 820px) {
+    .scrap-grid > * { min-width: 0; }
+    .stars { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; max-width: 520px; }
+    .s6 { width: auto; height: auto; aspect-ratio: 1 / 1.02; }
+    .scrap-grid, .foot-grid { grid-template-columns: minmax(0, 1fr); }   /* minmax: a wide child can no longer push the column past the screen */
+    .photo-wrap { zoom: .78; }
+    .labels { right: calc(50% - 175px); top: 280px; }   /* hug the strip's right edge instead of the wide frame's */
+    .aside { display: none; }
+    .fcard { width: 150px; }
+    .creator-row, .facts-grid { grid-template-columns: 1fr; }
+    .stats div { padding: 18px 0 0 12px; }   /* keep the three numbers on one row, just smaller */
+    .stats b { font-size: clamp(34px, 10.5vw, 64px); }
+    .stats span { margin-top: 8px; font-size: 11.5px; letter-spacing: .08em; }
+    .brands { grid-template-columns: repeat(4, 1fr); gap: 10px; max-width: 440px; }   /* one row of small logos, not a screen of big squares */
+    .brands figcaption { margin-top: 7px; letter-spacing: .04em; }
+  }
+  @media (max-width: 640px) {
+    /* phones: a shorter badge stage so "looking for a co-op · Fullstack Developer Intern" shows in the first screen */
+    .hero { --stage: max(74vh, 580px); --stage: max(74svh, 580px); }
+    .folder-sec { padding-bottom: 64px; }
+    .creator { padding-top: 64px; }   /* the two dark sections read as one: no long empty band between them */
+  }
+  @media (max-width: 480px) {
+    .stars { grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 300px; }   /* 3 + 3 keys, names stay readable */
+    .photo-wrap { zoom: .66; }   /* 460px frame fits a 375px screen */
+    .stage { zoom: .74; }        /* 430px folder + fanned cards fit a 375px screen */
+    .fcard span { font-size: 15px; }   /* 15px x .74 zoom = 11px on screen */
+    .folder .mono { font-size: 15px; }
+    /* and a tighter fan, so the outer cards stay on screen */
+    .fcard:nth-child(1) { --x: -118px; --y: 10px;  --r: -14deg; }
+    .fcard:nth-child(2) { --x: -42px;  --y: -36px; --r: -5deg; }
+    .fcard:nth-child(3) { --x: 44px;   --y: -28px; --r: 6deg; }
+    .fcard:nth-child(4) { --x: 120px;  --y: 12px;  --r: 15deg; }
+    .facts .deco.ast { left: auto; right: 8%; top: 70px; }   /* off the "About me" heading */
+    .foot .deco.link { top: 150px; right: 7%; }              /* below the menu, beside the heading */
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html">CHOPHAKA CHOKNAK</a>
+  <nav class="pill" aria-label="Main">
+    <span class="capsule ind" aria-hidden="true"></span>
+    <a data-key="projects" href="projects.html" data-th="โปรเจกต์" data-en="Projects">โปรเจกต์</a>
+    <a data-key="home" href="index.html" aria-current="page" data-th="หน้าแรก" data-en="Home">หน้าแรก</a>
+    <a data-key="about" href="index.html#about" data-th="เกี่ยวกับ" data-en="About">เกี่ยวกับ</a>
+  </nav>
+  <div class="lang" role="group" aria-label="Language">
+    <button data-lang="th" aria-pressed="true">TH</button><button data-lang="en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" data-nav="home">
+    <div class="slab"></div>
+    <p class="ghost-word" aria-hidden="true">PORTFOLIO</p>
+    <h1 class="giant l" aria-label="Namtan">NAM</h1>
+    <p class="giant r" aria-hidden="true">TAN</p>
+    <iframe class="badge-frame" src="lab/badge-3d/index.html?embed&v=4" title="Chophaka Choknak ID badge" loading="eager"></iframe>
+    <p class="hero-hint mono" data-th="ลองลากป้าย หรือเอาเมาส์ไปปัดดูนะ" data-en="Try dragging the badge, or brush it with your mouse">ลองลากป้าย หรือเอาเมาส์ไปปัดดูนะ</p>
+    <script>/* touch screens have no mouse to brush the badge with: only offer the drag */
+      if (matchMedia('(hover: none)').matches) { const h = document.querySelector('.hero-hint');
+        h.dataset.th = h.textContent = 'ลองลากป้ายดูนะ'; h.dataset.en = 'Try dragging the badge'; }</script>
+
+    <span class="side-word mono">Portfolio · Fullstack Developer Intern</span>
+    <img class="deco spark" src="img/deco/sparkle.png" alt="" aria-hidden="true">
+    <div class="corner tl"><span class="capsule sm"></span><span class="mono">hello!</span></div>
+    <div class="corner tr" data-th="กำลังหาที่ฝึกสหกิจ<br>Fullstack Developer Intern" data-en="Looking for a co-op<br>Fullstack Developer Intern"></div>
+
+    <div class="col l">
+      <h2 data-th="แนะนำตัว" data-en="Intro">แนะนำตัว</h2>
+      <p data-th="สวัสดีค่ะ ฉันเป็น <b>นักศึกษาปี 3 เทคโนโลยีดิจิทัล</b> ที่ชอบทำเว็บและแอปให้ใช้งานง่ายและน่ารัก ทำเองได้ตั้งแต่ออกแบบ <b>UX/UI, front-end, back-end</b> ไปจนถึง API และ AI และเป็น <b>ครีเอเตอร์ TikTok</b> ที่แบรนด์ว่าจ้างจริง กำลังมองหาโอกาสสหกิจตำแหน่ง Fullstack Developer Intern"
+         data-en="Hi! I'm a <b>third-year Digital Technology student</b> who loves building web and mobile apps that are easy to use and a little bit cute. I work from <b>UX/UI, front end and back end</b> to APIs and AI, and I'm a <b>TikTok creator</b> that brands have hired. I'm looking for a co-op as a Fullstack Developer Intern."></p>
+      <div class="btns">
+        <a class="btn dark" href="projects.html" data-th="ดูโปรเจกต์" data-en="See my projects">ดูโปรเจกต์</a>
+        <a class="btn ghost" href="assets/resume.pdf" target="_blank" rel="noopener" data-th="เรซูเม่ (PDF)" data-en="Resume (PDF)">เรซูเม่ (PDF)</a>
+      </div>
+    </div>
+
+    <div class="col r">
+      <h2>ID</h2>
+      <dl class="id-table">
+        <dt class="mono" data-th="ชื่อเล่น" data-en="Nickname">ชื่อเล่น</dt><dd class="big">Namtan</dd>
+        <dt class="mono" data-th="ชั้นปี" data-en="Year">ชั้นปี</dt><dd data-th="ปี 3" data-en="3rd year">ปี 3</dd>
+        <dt class="mono" data-th="ตำแหน่งที่สมัคร" data-en="Applying for">ตำแหน่งที่สมัคร</dt><dd>Fullstack Developer Intern</dd>
+        <dt class="mono" data-th="มหาวิทยาลัย" data-en="University">มหาวิทยาลัย</dt><dd data-th="<span class=nw>มหาวิทยาลัย</span><wbr><span class=nw>เทคโนโลยี</span><wbr><span class=nw>สุรนารี</span>" data-en="Suranaree University of Technology"><span class=nw>มหาวิทยาลัย</span><wbr><span class=nw>เทคโนโลยี</span><wbr><span class=nw>สุรนารี</span></dd>
+      </dl>
+    </div>
+    <img class="star" src="img/deco/asterisk.png" alt="" aria-hidden="true">
+  </section>
+
+  <!-- SKILLS (scrapbook) -->
+  <section class="scrap" data-nav="home">
+    <img class="deco quote" src="img/deco/quote.png" alt="" aria-hidden="true">
+    <img class="deco pens" src="img/deco/pens.png?v=3" alt="" aria-hidden="true">
+    <div class="scrap-grid">
+      <div>
+        <div class="hello">
+          <span class="tag" data-th="สวัสดี ฉันชื่อ" data-en="Hello there, I'm">สวัสดี ฉันชื่อ</span>
+          <span class="script">Namtan</span>
+        </div>
+        <h2 class="sec-title" data-th="ทักษะ" data-en="Skills">ทักษะ</h2>
+        <div class="stars" aria-label="JavaScript, PHP, Swift, Figma, Canva, CapCut">
+          <span class="s6" tabindex="0" title="JavaScript"><b>JS<small>JavaScript</small></b></span><span class="s6" tabindex="0" title="PHP"><b>PHP<small>PHP</small></b></span><span class="s6" tabindex="0" title="Swift"><b>Sw<small>Swift</small></b></span><span class="s6" tabindex="0" title="Figma"><b>Fg<small>Figma</small></b></span><span class="s6" tabindex="0" title="Canva"><b>Cv<small>Canva</small></b></span><span class="s6" tabindex="0" title="CapCut"><b>Cc<small>CapCut</small></b></span>
+        </div>
+        <div class="groups" style="margin-top:28px">
+          <div><h3>Programming &amp; Frameworks</h3><div class="chips">
+            <span class="chip">HTML/CSS</span><span class="chip">JavaScript</span><span class="chip">PHP</span><span class="chip">Java</span><span class="chip">Swift/SwiftUI</span><span class="chip">React Native</span><span class="chip">Expo</span>
+          </div></div>
+          <div><h3>Backend, Database &amp; APIs</h3><div class="chips">
+            <span class="chip">MySQL</span><span class="chip">PL/SQL</span><span class="chip">Firebase</span><span class="chip">Gemini API</span><span class="chip">Google Maps API</span><span class="chip">Laragon</span><span class="chip">XAMPP</span>
+          </div></div>
+          <div><h3>Tools &amp; Design</h3><div class="chips">
+            <span class="chip line">Git</span><span class="chip line">GitHub</span><span class="chip line">VS Code</span><span class="chip line">Xcode</span><span class="chip line">Figma</span><span class="chip line">Canva</span><span class="chip line">CapCut</span><span class="chip line">Excel</span><span class="chip line">Word</span>
+          </div></div>
+        </div>
+      </div>
+      <div class="photo-wrap">
+        <img class="deco flowers" src="img/deco/flowers.png" alt="" aria-hidden="true">
+        <div class="booth" id="booth">
+          <img class="plate" src="img/deco/photobooth.png" alt="" aria-hidden="true">
+          <div class="out">
+            <div class="strip" id="strip">
+              <figure class="f1"><img src="assets/photo.jpg" alt="Chophaka Choknak"></figure>
+              <figure class="f2"><img src="assets/photo.jpg" alt=""></figure>
+              <figure class="f3"><img src="assets/photo.jpg" alt=""></figure>
+              <p>Chophaka</p>
+            </div>
+          </div>
+          <img class="deco earphones" src="img/deco/earphones.png?v=3" alt="" aria-hidden="true">
+        </div>
+        <span class="rstar a"></span><span class="rstar b"></span>
+        <div class="labels">
+          <span>Fullstack Developer Intern</span>
+          <span data-th="ชื่อเล่น: Namtan" data-en="nickname: Namtan">ชื่อเล่น: Namtan</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PROJECTS teaser -->
+  <section class="folder-sec" data-nav="projects">
+    <img class="deco spark inv" src="img/deco/sparkle.png" alt="" aria-hidden="true">
+    <img class="deco ast inv" src="img/deco/asterisk-block.png" alt="" aria-hidden="true">
+    <span class="dark-pill" data-th="โปรเจกต์ของฉัน" data-en="My projects">โปรเจกต์ของฉัน</span>
+    <div class="stage">
+      <a class="fcard" href="projects.html#baanmeow"><img src="assets/images/baanmeow-home.jpg" alt="" loading="lazy"><span data-th="บ้านเหมียว" data-en="Baan Meow">บ้านเหมียว</span></a>
+      <a class="fcard" href="projects.html#merry"><img src="assets/images/merry-decorate.jpg" alt="" loading="lazy"><span>Merry Letters</span></a>
+      <a class="fcard" href="projects.html#tayrasi"><img src="assets/images/tayrasi-result.jpg" alt="" loading="lazy"><span data-th="ทายราศีของคุณ" data-en="Tayrasi">ทายราศีของคุณ</span></a>
+      <a class="fcard" href="projects.html#wanwan"><img src="assets/images/wanwan-genome.jpg" alt="" loading="lazy"><span data-th="วนวรรณ" data-en="Wanwan">วนวรรณ</span></a>
+      <div class="folder">
+        <img class="back" src="img/deco/folder-back.webp" alt="">
+        <svg class="ears" viewBox="0 0 100 62" aria-hidden="true"><path d="M4 62 L10 14 Q12 5 19 10 L36 25 Q50 21 64 25 L81 10 Q88 5 90 14 L96 62 Z" fill="#0b0b0b" stroke="rgba(255,255,255,.22)" stroke-width="1.2"/><path d="M14 20 Q15 14 19 17 L30 27 Q22 30 17 37 Z M86 20 Q85 14 81 17 L70 27 Q78 30 83 37 Z" fill="#4a1219"/></svg>
+        <img class="front" src="img/deco/folder-front.webp" alt="">
+        <span class="count">07</span><span class="mono" data-th="เว็บและแอป 7 ชิ้น" data-en="7 web and mobile projects">เว็บและแอป 7 ชิ้น</span>
+      </div>
+    </div>
+    <p class="aside l mono" data-th="UX/UI → ฐานข้อมูล" data-en="UX/UI → database">UX/UI → ฐานข้อมูล</p>
+    <p class="aside r mono" data-th="เว็บ · แอปมือถือ" data-en="Web · Mobile apps">เว็บ · แอปมือถือ</p>
+    <h2 data-th="เว็บและแอปที่ออกแบบและเขียนเอง" data-en="Web and mobile apps I designed and built">เว็บและแอปที่ออกแบบและเขียนเอง</h2>
+    <p data-th="ตั้งแต่ UX/UI ไปจนถึงฐานข้อมูล" data-en="from UX/UI to the database">ตั้งแต่ UX/UI ไปจนถึงฐานข้อมูล</p>
+    <a class="btn" href="projects.html"><span data-th="ดูโปรเจกต์" data-en="See my projects">ดูโปรเจกต์</span><span class="arrow">↘︎</span></a>
+  </section>
+
+  <!-- CONTENT CREATOR -->
+  <section class="creator" data-tone="dark" data-nav="about">
+    <img class="deco spark inv" src="img/deco/sparkle.png" alt="" aria-hidden="true">
+    <div class="creator-in">
+      <span class="dark-pill">Content Creator</span>
+      <div class="stats">
+        <div><b>23.1K</b><span class="mono" data-th="ผู้ติดตาม" data-en="followers">ผู้ติดตาม</span></div>
+        <div><b>3.5M</b><span class="mono" data-th="ไลก์" data-en="likes">ไลก์</span></div>
+        <div><b>2.8M</b><span class="mono" data-th="วิวสูงสุด" data-en="top views">วิวสูงสุด</span></div>
+      </div>
+      <div class="creator-row">
+        <div>
+          <p data-th="TikTok @gloryfortunee สายรีวิวและแกะกล่อง วางแผน ถ่ายทำ และตัดต่อเองด้วย CapCut แบรนด์ที่เคยว่าจ้างผลิตคอนเทนต์ เช่น Huawei, Mistine, Skintific, La Glace"
+             data-en="TikTok @gloryfortunee: unboxing and cute reviews. I plan, shoot and edit everything in CapCut. Brands that have hired me include Huawei, Mistine, Skintific and La Glace."></p>
+          <a class="btn" href="https://www.tiktok.com/@gloryfortunee" target="_blank" rel="noopener"><span>TikTok @gloryfortunee</span><span class="arrow">↗︎</span></a>
+        </div>
+        <div>
+          <div class="brands">
+            <figure><span class="logo"><img src="assets/images/brands/huawei.jpg" alt="" loading="lazy"></span><figcaption class="mono">Huawei</figcaption></figure>
+            <figure><span class="logo"><img src="assets/images/brands/mistine.jpg" alt="" loading="lazy"></span><figcaption class="mono">Mistine</figcaption></figure>
+            <figure><span class="logo"><img src="assets/images/brands/skintific.jpg" alt="" loading="lazy"></span><figcaption class="mono">Skintific</figcaption></figure>
+            <figure><span class="logo"><img src="assets/images/brands/laglace.jpg" alt="" loading="lazy"></span><figcaption class="mono">La Glace</figcaption></figure>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- EDUCATION + LANGUAGES -->
+  <section class="facts" id="about" data-nav="about">
+    <img class="deco ast" src="img/deco/asterisk-block.png" alt="" aria-hidden="true">
+    <div class="facts-head">
+      <h2 data-th="เกี่ยวกับฉัน" data-en="About me">เกี่ยวกับฉัน</h2>
+      <p data-th="การศึกษา งานคอนเทนต์ และช่องทางติดต่อ" data-en="Education, content work and how to reach me">การศึกษา งานคอนเทนต์ และช่องทางติดต่อ</p>
+    </div>
+    <div class="facts-grid">
+      <article class="sheet">
+        <span class="mono">01</span>
+        <h2 data-th="การศึกษา" data-en="Education">การศึกษา</h2>
+        <p class="uni" data-th="<span class=nw>มหาวิทยาลัย</span><wbr><span class=nw>เทคโนโลยี</span><wbr><span class=nw>สุรนารี</span>" data-en="Suranaree University of Technology"><span class=nw>มหาวิทยาลัย</span><wbr><span class=nw>เทคโนโลยี</span><wbr><span class=nw>สุรนารี</span></p>
+        <p data-th="วิทยาการสารสนเทศบัณฑิต (เทคโนโลยีดิจิทัล) ชั้นปีที่ 3 · 2567 – ปัจจุบัน · นครราชสีมา" data-en="Bachelor of Information Science (Digital Technology), 3rd year · 2024 – present · Nakhon Ratchasima">วิทยาการสารสนเทศบัณฑิต (เทคโนโลยีดิจิทัล) ชั้นปีที่ 3 · 2567 – ปัจจุบัน · นครราชสีมา</p>
+        <p class="focus" data-th="เน้นการพัฒนาเว็บและแอป การออกแบบ UX/UI และฐานข้อมูล" data-en="Focus: web and mobile development, UX/UI design and databases">เน้นการพัฒนาเว็บและแอป การออกแบบ UX/UI และฐานข้อมูล</p>
+      </article>
+      <article class="sheet">
+        <span class="mono">02</span>
+        <h2 data-th="ภาษา" data-en="Languages">ภาษา</h2>
+        <ul class="langs">
+          <li><b data-th="ไทย / Thai" data-en="Thai">ไทย / Thai</b><span data-th="เจ้าของภาษา" data-en="native">เจ้าของภาษา</span></li>
+          <li><b>English</b><span>CEFR B1</span></li>
+        </ul>
+      </article>
+    </div>
+  </section>
+
+  <!-- FOOTER / contact -->
+  <footer class="foot" data-nav="about">
+    <img class="deco link" src="img/deco/link.png" alt="" aria-hidden="true">
+    <img class="deco typewriter" src="img/deco/typewriter.png" alt="" aria-hidden="true">
+    <div class="foot-grid">
+      <h2>Let's work <em>together!</em></h2>
+      <div class="links">
+        <a href="tel:0624021756"><span>062-402-1756</span><small data-th="โทร" data-en="phone">โทร</small></a>
+        <div><span class="mail"><a href="mailto:softsugarloop@gmail.com">softsugarloop@gmail.com</a></span>
+          <button class="copy" type="button" data-copy="softsugarloop@gmail.com" data-th="คัดลอก" data-en="Copy">คัดลอก</button></div>
+        <div><span data-th="จ.ชัยภูมิ" data-en="Chaiyaphum, Thailand">จ.ชัยภูมิ</span><small data-th="ที่อยู่" data-en="location">ที่อยู่</small></div>
+        <a href="https://github.com/B6703868" target="_blank" rel="noopener"><span>GitHub @B6703868</span><small>↗︎</small></a>
+        <a href="https://www.tiktok.com/@gloryfortunee" target="_blank" rel="noopener"><span>TikTok @gloryfortunee</span><small>↗︎</small></a>
+        <a href="assets/resume.pdf" target="_blank" rel="noopener"><span data-th="ดาวน์โหลดเรซูเม่" data-en="Download resume">ดาวน์โหลดเรซูเม่</span><small>PDF</small></a>
+        <a href="https://canva.link/rks27xutwhrl97r" target="_blank" rel="noopener"><span data-th="ดูเรซูเม่ออนไลน์" data-en="View resume online">ดูเรซูเม่ออนไลน์</span><small>↗︎</small></a>
+      </div>
+    </div>
+    <p class="wordmark" aria-hidden="true">CHOPHAKA</p>
+  </footer>
+</main>
+
+<script type="module" src="./site.js?v=22"></script>
+<script>
+{
+// copy e-mail: the label briefly says it worked, then returns to the current language
+const b = document.querySelector('.copy');
+b?.addEventListener('click', async () => {
+  const th = document.documentElement.lang === 'th';
+  try { await navigator.clipboard.writeText(b.dataset.copy); }
+  catch { window.termNote?.(b, false, th ? '[err] คัดลอกไม่ได้' : '[err] clipboard blocked'); return; }
+  window.termNote?.(b, true, `copy ${b.dataset.copy} → [ok]`);
+  b.classList.add('done'); b.textContent = th ? 'คัดลอกแล้ว' : 'Copied';
+  setTimeout(() => { b.classList.remove('done'); b.textContent = th ? b.dataset.th : b.dataset.en; }, 1600);
+});
+}
+// photo booth: the strip prints out of the slot as the section scrolls up the screen
+(() => {
+  const booth = document.getElementById('booth'), strip = document.getElementById('strip');
+  if (!booth || !strip) return;
+  const size = () => booth.style.setProperty('--strip-h', strip.offsetHeight + 'px');
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { strip.style.setProperty('--p', 1); size(); return; }
+  let raf = 0, lastP = -1;
+  const tick = () => {
+    raf = 0;
+    const top = booth.getBoundingClientRect().top, vh = innerHeight;
+    const t = Math.min(1, Math.max(0, (vh * .9 - top) / vh));       // starts as the plate comes up, done as it leaves the top
+    const p = t * t * (3 - 2 * t);       // smoothstep: eases in and out
+    strip.style.setProperty('--p', p.toFixed(4));
+    if (Math.abs(p - lastP) > 0.002 && p > 0 && p < 1) window.uiSound?.play('print');   // motor runs only while the strip moves
+    lastP = p;
+  };
+  const ask = () => { if (!raf) raf = requestAnimationFrame(tick); };
+  addEventListener('scroll', ask, { passive: true }); addEventListener('resize', () => { size(); ask(); });
+  strip.querySelectorAll('img').forEach(i => i.complete || i.addEventListener('load', size));
+  size(); tick();
+})();
+</script>
+<script>
+// brand logos: click (or tap on a phone) shows the real colours, click again to go back to grey
+document.querySelectorAll('.brands figure').forEach(f => f.addEventListener('click', () => f.classList.toggle('on')));
+// skill keycaps: Enter / Space presses the key like a click does (focus already shows the full name)
+document.querySelectorAll('.s6').forEach(k => k.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' && e.key !== ' ') return;
+  e.preventDefault(); k.classList.add('down'); window.uiSound?.play('click');
+  setTimeout(() => k.classList.remove('down'), 140);
+}));
+// project folder: scrolling down fans the cards out of the folder, scrolling back up tucks them in
+(() => {
+  const st = document.querySelector('.stage');
+  if (!st || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let raf = 0;
+  const upd = () => {
+    raf = 0;
+    const r = st.getBoundingClientRect(), mid = r.top + r.height / 2, vh = innerHeight;
+    const p = Math.min(1, Math.max(0, (vh * .95 - mid) / (vh * .4)));   // closed while the folder enters, open once it reaches mid-screen
+    st.style.setProperty('--p', p.toFixed(3));
+    // a soft riffle once each time the folder opens (only when sound is on; none on first paint)
+    if (open === null) open = p >= .6;
+    else if (!open && p >= .6) { open = true; window.uiSound?.play('riffle'); }
+    else if (open && p < .2) open = false;
+  };
+  let open = null;
+  addEventListener('scroll', () => { raf ||= requestAnimationFrame(upd); }, { passive: true });
+  addEventListener('resize', upd);
+  upd();
+})();
+// the cards fan out (riffle), each card you point at lifts (flip)
+document.querySelector('.stage')?.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') window.uiSound?.play('riffle'); });
+document.querySelectorAll('.fcard').forEach(c => c.addEventListener('pointerenter', () => window.uiSound?.play('flip')));
+</script>
+</body>
+</html>
