@@ -9,10 +9,10 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300..700;1,300..700&family=DM+Sans:ital,opsz,wght@0,9..40,300..700;1,9..40,300..700&family=Anuphan:wght@300..700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg1:#fdf3ee; --bg2:#f3e6f4; --ink:#5b3a29; --pink:#f6c3d3; }
+  :root { --bg1:#f7f6f3; --bg2:#ecebe7; --ink:#0e0e0e; --pink:#9e1422; }   /* portfolio theme */
   html, body { margin:0; height:100%; overflow:hidden; }
   body {
-    background: radial-gradient(120% 90% at 50% 30%, #fffaf6 0%, var(--bg1) 45%, var(--bg2) 100%);
+    background: radial-gradient(120% 90% at 50% 30%, #ffffff 0%, var(--bg1) 45%, var(--bg2) 100%);
     font-family: "DM Sans", Anuphan, sans-serif; font-synthesis: none; color: var(--ink);
   }
   canvas#gl { display:block; width:100vw; height:100vh; touch-action:none; cursor:grab; }
@@ -69,9 +69,8 @@ const TEXT = {
 let lang = 'th';
 
 /* ---------- palette ---------- */
-const C = {
-  ink: '#5b3a29', paper: '#fffaf6', pink: '#f6c3d3', pinkDeep: '#eaa2b9',
-  lilac: '#dccdf2', mint: '#cdeedd', butter: '#fff0bf',
+const C = {   // the portfolio's own theme: black / white / grey with a crimson accent; only the photo is in colour
+  ink: '#0e0e0e', paper: '#f7f6f3', grey: '#ecebe7', mute: '#6b6a65', line: '#d6d4ce', red: '#9e1422',
 };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches || new URLSearchParams(location.search).has('still');
 
@@ -92,15 +91,15 @@ const camera = new THREE.PerspectiveCamera(30, 1, 0.01, 50);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.VSMShadowMap;
 // one warm key light from the upper left casts a soft shadow on the wall behind
-const key = new THREE.DirectionalLight(0xfff1e6, 2.0);
+const key = new THREE.DirectionalLight(0xffffff, 2.0);
 key.position.set(-0.9, 2.4, 3.0); key.castShadow = true;
 key.shadow.mapSize.set(2048, 2048);
 key.shadow.radius = 10; key.shadow.blurSamples = 16; key.shadow.bias = -0.0004;
 Object.assign(key.shadow.camera, { left: -1.4, right: 1.4, top: 1.6, bottom: -1.4, near: 0.5, far: 8 });
 scene.add(key);
-const fill = new THREE.DirectionalLight(0xf6e9ff, 0.35); fill.position.set(2, 0.5, 2); scene.add(fill);
-scene.add(new THREE.HemisphereLight(0xfffaf5, 0xe9d6cc, 0.45));
-const wall = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ color: 0x5b3a29, opacity: 0.12 }));
+const fill = new THREE.DirectionalLight(0xffffff, 0.35); fill.position.set(2, 0.5, 2); scene.add(fill);
+scene.add(new THREE.HemisphereLight(0xffffff, 0xdedcd6, 0.45));
+const wall = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ color: 0x0e0e0e, opacity: 0.12 }));
 wall.position.z = -0.14; wall.receiveShadow = true; scene.add(wall);
 
 /* the badge is a rigid body; the lanyard is simulated (see "lanyard physics") */
@@ -121,8 +120,10 @@ addEventListener('resize', resize); resize();
 
 /* ---------- card face (canvas texture) ---------- */
 const CARD = { x0: -0.168, x1: 0.168, y0: -0.608, y1: -0.142 };   // card face in badge.glb
-const CW = 768, CH = Math.round(768 * (CARD.y1 - CARD.y0) / (CARD.x1 - CARD.x0));
-const photo = new Image(); photo.src = '../../assets/photo.jpg';
+const CW = 768, CH = Math.round(768 * (CARD.y1 - CARD.y0) / (CARD.x1 - CARD.x0));   // layout units
+const PHOTO = { w: 440, h: 500, x: (768 - 440) / 2, y: 182 };   // where the portrait sits on the front, in layout units
+const RES = 2;   // the canvas is drawn at 2x (1536 px wide) so text and the photo stay sharp up close
+const photo = new Image(); photo.src = '../../assets/photo-badge.jpg';   // the badge has its own portrait; the photo strip keeps photo.jpg
 
 function roundRect(g, x, y, w, h, r) { g.beginPath(); g.roundRect(x, y, w, h, r); }
 function wrap(g, text, x, y, maxW, lh) {
@@ -134,70 +135,65 @@ function wrap(g, text, x, y, maxW, lh) {
   return lines.length;
 }
 
+function card() {
+  const cv = document.createElement('canvas'); cv.width = CW * RES; cv.height = CH * RES;
+  const g = cv.getContext('2d'); g.scale(RES, RES); g.imageSmoothingQuality = 'high';
+  return [cv, g];
+}
 function drawFront() {
-  const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH;
-  const g = cv.getContext('2d');
+  const [cv, g] = card();
   g.fillStyle = C.paper; g.fillRect(0, 0, CW, CH);
-  // soft dotted paper
-  g.fillStyle = 'rgba(91,58,41,.07)';
-  for (let y = 18; y < CH; y += 28) for (let x = 18; x < CW; x += 28) { g.beginPath(); g.arc(x, y, 2, 0, 7); g.fill(); }
-  // header band
-  g.fillStyle = C.pink; g.fillRect(0, 0, CW, 150);
-  g.fillStyle = C.ink; g.fillRect(0, 148, CW, 4);
-  g.font = 'italic 500 92px "Cormorant Garamond", "Anuphan", serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillText('hello!', CW / 2, 80);
-  // little stars
-  g.font = '40px "Cormorant Garamond", "Anuphan", serif'; g.fillText('✦', 90, 56); g.fillText('✧', CW - 96, 104);
-  // photo
-  const pw = 250, ph = 275, px = (CW - pw) / 2, py = 190;
-  g.save(); g.fillStyle = C.ink; roundRect(g, px + 8, py + 8, pw, ph, 28); g.fill(); g.restore();
-  g.save(); roundRect(g, px, py, pw, ph, 28); g.clip();
-  g.fillStyle = C.lilac; g.fillRect(px, py, pw, ph);
+  // header: black band, "hello!" in white, a small crimson status dot
+  g.fillStyle = C.ink; g.fillRect(0, 0, CW, 150);
+  g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.fillStyle = C.paper; g.font = 'italic 500 92px "Cormorant Garamond", "Anuphan", serif'; g.fillText('hello!', CW / 2, 76);
+  g.fillStyle = C.red; g.beginPath(); g.arc(72, 76, 11, 0, 7); g.fill();
+  g.fillStyle = '#9a9994'; g.font = '500 22px "DM Sans", sans-serif'; g.textAlign = 'right'; g.fillText('ID', CW - 60, 78);
+  // photo, in colour, on a crimson offset block. Big and few words: on the page the card is only ~150 px wide,
+  // so small print would be unreadable (the full details sit in the ID table beside it)
+  const { w: pw, h: ph, x: px, y: py } = PHOTO;
+  g.fillStyle = C.red; roundRect(g, px + 12, py + 12, pw, ph, 24); g.fill();
+  g.save(); roundRect(g, px, py, pw, ph, 24); g.clip();
+  g.fillStyle = '#ffffff'; g.fillRect(px, py, pw, ph);
   if (photo.complete && photo.naturalWidth) {
     const s = Math.max(pw / photo.naturalWidth, ph / photo.naturalHeight);
     const iw = photo.naturalWidth * s, ih = photo.naturalHeight * s;
-    g.drawImage(photo, px + (pw - iw) / 2, py + (ph - ih) / 2, iw, ih);
+    g.drawImage(photo, px + (pw - iw) / 2, py + (ph - ih) * 0.3, iw, ih);   // keep a little more of the top
   }
   g.restore();
-  g.lineWidth = 5; g.strokeStyle = C.ink; roundRect(g, px, py, pw, ph, 28); g.stroke();
-  // name
-  g.fillStyle = C.ink; g.textAlign = 'center';
-  g.font = '600 66px "Cormorant Garamond", "Anuphan", serif'; g.fillText('Chophaka Choknak', CW / 2, 522);
-  g.font = '500 34px "Cormorant Garamond", "Anuphan", serif'; g.globalAlpha = .8; g.fillText('ช่อผกา จอกนาค', CW / 2, 574); g.globalAlpha = 1;
-  g.fillStyle = 'rgba(91,58,41,.25)'; g.fillRect(70, 615, CW - 140, 2); g.fillStyle = C.ink;
-  // rows: nickname + year side by side, then role, then university
-  const rows = TEXT[lang].rows, valFont = '500 31px "DM Sans", Anuphan, sans-serif';
-  const field = (k, v, x, y, w) => {
-    g.textAlign = 'left';
-    g.font = '500 23px "DM Sans", Anuphan, sans-serif'; g.globalAlpha = .7; g.fillText(lang === 'en' ? k.toUpperCase() : k, x, y); g.globalAlpha = 1;
-    g.font = valFont; return wrap(g, v, x, y + 38, w, 38);
-  };
-  field(rows[0][0], rows[0][1], 70, 655, 300);
-  field(rows[1][0], rows[1][1], CW / 2 + 20, 655, 300);
-  field(rows[2][0], rows[2][1], 70, 750, CW - 140);
-  field(rows[3][0], rows[3][1], 70, 845, CW - 140);
-  // footer chip
-  g.fillStyle = C.mint; roundRect(g, 0, CH - 64, CW, 64, 0); g.fill();
-  g.fillStyle = C.ink; g.fillRect(0, CH - 66, CW, 4);
-  g.font = '500 24px "DM Sans", Anuphan, sans-serif'; g.textAlign = 'center'; g.fillText('namtan@portfolio:~$', CW / 2, CH - 32);
+  g.lineWidth = 5; g.strokeStyle = C.ink; roundRect(g, px, py, pw, ph, 24); g.stroke();
+  // name, nickname · year, and the role on a crimson pill
+  const rows = TEXT[lang].rows;
+  g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+  // sans, not the serif: at ~12 px on screen the serif's hairlines disappear
+  g.fillStyle = C.ink; g.font = '700 62px "DM Sans", Anuphan, sans-serif'; g.letterSpacing = '-1px'; g.fillText('Chophaka Choknak', CW / 2, 782); g.letterSpacing = '0px';
+  g.fillStyle = '#3a3a3a'; g.font = '600 34px "DM Sans", Anuphan, sans-serif'; g.fillText(`${rows[0][1]} · ${rows[1][1]}`, CW / 2, 840);
+  g.font = '700 32px "DM Sans", Anuphan, sans-serif';
+  const role = rows[2][1], rw = g.measureText(role).width + 64;
+  g.fillStyle = C.red; roundRect(g, (CW - rw) / 2, 878, rw, 62, 31); g.fill();
+  g.fillStyle = C.paper; g.textBaseline = 'middle'; g.fillText(role, CW / 2, 910);
+  g.fillStyle = C.mute; g.font = '600 26px "DM Sans", Anuphan, sans-serif'; g.fillText(rows[3][1], CW / 2, 976);   // university fills the gap above the footer
+  // footer
+  g.fillStyle = C.ink; g.fillRect(0, CH - 56, CW, 56);
+  g.textBaseline = 'middle'; g.textAlign = 'center';
+  g.fillStyle = C.paper; g.font = '500 22px "DM Sans", sans-serif'; g.fillText('namtan@portfolio:~$', CW / 2, CH - 28);
+  g.fillStyle = C.red; g.fillRect(CW / 2 + 128, CH - 40, 12, 24);   // cursor
   return cv;
 }
 
 function drawBack() {
-  const cv = document.createElement('canvas'); cv.width = CW; cv.height = CH;
-  const g = cv.getContext('2d');
-  // pastel stripes
-  const cols = [C.pink, C.paper, C.lilac, C.paper, C.mint, C.paper, C.butter, C.paper];
+  const [cv, g] = card();
+  // black and grey diagonal stripes with one crimson stripe
+  const cols = [C.ink, '#2a2a2a', C.ink, '#2a2a2a', C.red, '#2a2a2a'];
   const sw = 64;
   g.save(); g.translate(CW / 2, CH / 2); g.rotate(-Math.PI / 6);
   for (let i = -30; i < 30; i++) { g.fillStyle = cols[(i + 300) % cols.length]; g.fillRect(i * sw, -CH, sw, CH * 2); }
   g.restore();
-  g.fillStyle = 'rgba(255,250,246,.92)'; roundRect(g, 90, CH / 2 - 170, CW - 180, 340, 36); g.fill();
-  g.lineWidth = 5; g.strokeStyle = C.ink; g.stroke();
+  g.fillStyle = C.paper; roundRect(g, 90, CH / 2 - 170, CW - 180, 340, 28); g.fill();
   g.fillStyle = C.ink; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.font = 'italic 500 80px "Cormorant Garamond", "Anuphan", serif'; g.fillText('Portfolio', CW / 2, CH / 2 - 70);
   g.font = '600 52px "Cormorant Garamond", "Anuphan", serif'; g.fillText('Chophaka Choknak', CW / 2, CH / 2 + 20);
-  g.font = '500 28px "DM Sans", Anuphan, sans-serif'; g.fillText('Fullstack Developer Intern', CW / 2, CH / 2 + 90);
+  g.fillStyle = C.red; g.font = '600 28px "DM Sans", Anuphan, sans-serif'; g.fillText('Fullstack Developer Intern', CW / 2, CH / 2 + 90);
   return cv;
 }
 
@@ -209,15 +205,16 @@ function paintCards() {
   backTex.image = drawBack(); backTex.needsUpdate = true;
 }
 
-const cardMat = (t) => new THREE.MeshPhysicalMaterial({
-  map: t, roughness: 0.9, clearcoat: 1, clearcoatRoughness: 0.08, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.25,
-});
+// the card face is printed matter under the plastic window: draw it unlit, so the photo keeps its real colours
+// (lit, the key light pushed the skin past white and the face washed out). A hair under 1 so white paper isn't glaring.
+const cardMat = (t) => new THREE.MeshBasicMaterial({ map: t, color: 0xebebeb, toneMapped: false });
 
 /* ---------- load ---------- */
-const fontsReady = Promise.all(['600 66px "Cormorant Garamond"', 'italic 500 92px "Cormorant Garamond"', '500 34px "Anuphan"', '500 31px "DM Sans"', '500 31px Anuphan']
+const fontsReady = Promise.all(['700 62px "DM Sans"', '700 32px "DM Sans"', 'italic 500 92px "Cormorant Garamond"', '500 30px "Anuphan"', '600 30px "DM Sans"', '600 30px Anuphan', '500 22px "DM Sans"']
   .map(f => document.fonts.load(f, 'Aaกข'))).catch(() => {});
 const photoReady = new Promise(r => { if (photo.complete) r(); photo.onload = photo.onerror = r; });
 
+let frontMesh = null;
 const gltf = await new GLTFLoader().loadAsync('model/badge.glb?v=4');
 // brown "sticker" outline: a back-face shell pushed out along the normals
 const outline = new THREE.MeshBasicMaterial({ color: C.ink, side: THREE.BackSide });
@@ -228,11 +225,19 @@ const shells = [], straps = [];
 gltf.scene.traverse(c => {
   if (!c.isMesh) return;
   if (c.material.name === 'Strap') straps.push(c);
-  else if (c.material.name === 'CardFront') c.material = cardMat(frontTex);
+  else if (c.material.name === 'CardFront') { c.material = cardMat(frontTex); frontMesh = c; }
   else if (c.material.name === 'CardBack') c.material = cardMat(backTex);
   else shells.push(c);
 });
 for (const m of shells) { const s = new THREE.Mesh(m.geometry, outline); m.add(s); }
+// the model was coloured pastel; take the colour out of the strap, holder and metal so only the photo carries colour
+const grey = new Set();
+for (const m of [...shells, ...straps]) for (const mat of [].concat(m.material)) {
+  if (!mat.color || grey.has(mat)) continue;
+  grey.add(mat); const c = mat.color, l = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; c.setRGB(l, l, l);
+  if (mat.attenuationColor) { const a = mat.attenuationColor, la = 0.2126 * a.r + 0.7152 * a.g + 0.0722 * a.b; a.setRGB(la, la, la); }
+  if (mat.sheenColor) mat.sheenColor.setRGB(0, 0, 0);
+}
 gltf.scene.traverse(c => { if (c.isMesh && c.material !== outline) c.castShadow = true; });
 const strapMat = straps[0].material;
 straps.forEach(m => m.removeFromParent());       // rebuilt every frame from the rope simulation
@@ -378,6 +383,22 @@ function placeBadge() {
 /* ---------- grab, throw, click to flip ---------- */
 const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(), plane = new THREE.Plane(), hit = new V3();
 let downAt = null;
+// is this ray on the portrait of the card's front? (front facing us, hit point inside PHOTO)
+const local = new V3();
+function onPhoto(r) {
+  if (!frontMesh || flipTarget !== 0) return false;
+  const h = r.intersectObject(badge, true)[0];
+  if (!h || h.object !== frontMesh) return false;
+  gltf.scene.worldToLocal(local.copy(h.point));
+  const fx = (local.x - CARD.x0) / (CARD.x1 - CARD.x0) * CW, fy = (CARD.y1 - local.y) / (CARD.y1 - CARD.y0) * CH;
+  return fx >= PHOTO.x && fx <= PHOTO.x + PHOTO.w && fy >= PHOTO.y && fy <= PHOTO.y + PHOTO.h;
+}
+const embedded = document.documentElement.classList.contains('embed') && parent !== window;
+// hand the page the whole card front (and where the face sits on it) so it can show it large and readable
+function sendCard() {
+  parent.postMessage({ type: 'badge-photo', card: frontTex.image.toDataURL('image/jpeg', 0.92),
+    photo: { x: PHOTO.x / CW, y: PHOTO.y / CH, w: PHOTO.w / CW, h: PHOTO.h / CH } }, location.origin);
+}
 function pointerOnPlane(e) {
   ndc.set((e.clientX / innerWidth) * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
   ray.setFromCamera(ndc, camera);
@@ -389,12 +410,12 @@ canvas.addEventListener('pointerdown', e => {
   plane.set(Z, -com.p.z);
   r.ray.intersectPlane(plane, hit);
   grab = { offset: com.p.clone().sub(hit), target: com.p.clone() };
-  downAt = { x: e.clientX, y: e.clientY, moved: 0 };
+  downAt = { x: e.clientX, y: e.clientY, moved: 0, photo: embedded && onPhoto(r) };
   canvas.setPointerCapture(e.pointerId); canvas.classList.add('drag');
 });
 canvas.addEventListener('pointermove', e => {
   mouseX = (e.clientX / innerWidth) * 2 - 1;
-  if (!grab) return;
+  if (!grab) { if (embedded && e.pointerType === 'mouse') canvas.style.cursor = onPhoto(pointerOnPlane(e)) ? 'zoom-in' : ''; return; }
   downAt.moved = Math.max(downAt.moved, Math.hypot(e.clientX - downAt.x, e.clientY - downAt.y));
   if (pointerOnPlane(e).ray.intersectPlane(plane, hit)) {
     grab.target.copy(hit).add(grab.offset);
@@ -403,7 +424,11 @@ canvas.addEventListener('pointermove', e => {
   }
 });
 const release = () => {
-  if (grab && downAt.moved < 6) flipTarget = flipTarget === 0 ? Math.PI : 0;   // a click flips the card
+  if (grab && downAt.moved < 6) {
+    // a tap on the portrait asks the page to show the card front large; a tap anywhere else flips the card
+    if (downAt.photo) sendCard();   // the whole front, so the page can show it large and readable
+    else flipTarget = flipTarget === 0 ? Math.PI : 0;
+  }
   if (grab) {                                                      // cap the throw so it can't fly off
     for (const o of [com, jB, jA, crimp]) {
       d.subVectors(o.p, o.q); const sp = d.length(), MAX = 0.005;
@@ -428,7 +453,7 @@ renderer.setAnimationLoop(() => {
   renderer.render(scene, camera);
 });
 if (!reduce) { com.p.x += 0.02; }                                  // a little nudge so it is alive on load
-window.__badge = { com, crimp, setLang, ready: true };
+window.__badge = { com, crimp, setLang, openCard: sendCard, ready: true };   // openCard: the page's "open card" button (keyboard path)
 </script>
 </body>
 </html>

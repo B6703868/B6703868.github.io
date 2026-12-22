@@ -30,18 +30,21 @@
   }
   .badge-frame {
     position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: min(620px, 56vw); height: 100%;
-    border: 0; background: transparent; z-index: 5; filter: grayscale(1) contrast(1.06);
+    border: 0; background: transparent; z-index: 5;   /* no filter: the badge is already black / white / crimson, and the photo stays in colour */
   }
-  .hero-hint { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); z-index: 6; color: var(--mute); white-space: nowrap; pointer-events: none; }
+  .hero-hint { position: absolute; left: 50%; bottom: 9%; transform: translateX(-50%); z-index: 6; margin: 0; display: flex; align-items: center; gap: 4px; color: var(--mute); white-space: nowrap; pointer-events: none; }
+  .hint-btn { pointer-events: auto; position: relative; min-height: 32px; padding: 0 6px; border: 0; background: none; color: var(--ink); font: inherit; letter-spacing: inherit; text-transform: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+  .hint-btn::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 44px; transform: translateY(-50%); }   /* 44px tap area */
+  .hint-btn:hover { color: var(--red); }
   .col { position: absolute; z-index: 6; top: 59%; width: min(25vw, 330px); }
   .col.l { left: 8%; }
   .col.r { right: 8%; }
-  .col h2 { margin: 0 0 10px; font: 600 12px var(--body); letter-spacing: .12em; text-transform: uppercase; }
+  .col h2 { margin: 0 0 12px; font: 600 13px var(--body); letter-spacing: .12em; text-transform: uppercase; }
   .col p { margin: 0 0 18px; font-size: 14.5px; line-height: 1.55; }
   .col b { font-weight: 600; }
   .btns { display: flex; flex-wrap: wrap; gap: 8px; }
   .id-table { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; align-items: baseline; }
-  .id-table dt { color: var(--mute); }
+  .id-table dt { color: #55544f; font-size: 13.5px; letter-spacing: .06em; white-space: nowrap; }   /* was the 11px mono default: too small next to the 18-22px values */
   .id-table dd { margin: 0; font: 600 18px/1.3 var(--display); text-align: right; }
   .id-table .big { font-size: 22px; letter-spacing: -.01em; line-height: 1.1; }
   .side-word {
@@ -100,10 +103,10 @@
     transform: translateY(calc((1 - var(--p)) * -100%)) rotate(calc((1 - var(--p)) * 1.2deg)); will-change: transform; }
   .strip figure { margin: 0 0 10px; aspect-ratio: 4 / 3; overflow: hidden; background: #e9e6e1; }
   .strip img { width: 100%; height: 100%; object-fit: cover; }
-  .strip .f1 img { object-position: 50% 16%; }
-  .strip .f2 img { object-position: 50% 30%; transform: scale(1.35); transform-origin: 50% 22%; filter: grayscale(1) contrast(1.08); }
+  .strip .f1 img { object-position: 50% 50%; }   /* photo-strip.jpg is already cropped 4:3 around the face */
+  .strip .f2 img { object-position: 50% 50%; transform: scale(1.4); transform-origin: 50% 38%; filter: grayscale(1) contrast(1.08); }
   .strip .f3 { background: #d4d2cc; }
-  .strip .f3 img { object-position: 50% 12%; filter: grayscale(1) contrast(1.1); mix-blend-mode: multiply; }
+  .strip .f3 img { object-position: 50% 50%; filter: grayscale(1) contrast(1.1); mix-blend-mode: multiply; }
   .strip p { margin: 0; text-align: center; font: italic 500 30px/1.3 var(--script); color: var(--ink); }
   .booth .deco.earphones { z-index: 1; left: -125px; top: 34%; width: 300px; transform: rotate(-8deg); filter: drop-shadow(0 3px 4px rgba(0,0,0,.32)); }
   .rstar { position: absolute; width: 46px; height: 46px; background: var(--red); clip-path: polygon(50% 0, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%); }
@@ -284,6 +287,25 @@
     .facts .deco.ast { left: auto; right: 8%; top: 70px; }   /* off the "About me" heading */
     .foot .deco.link { top: 150px; right: 7%; }              /* below the menu, beside the heading */
   }
+  /* full-size view of the badge's card front: a tap on the photo in the 3D badge sends it (postMessage 'badge-photo') */
+  html.lb-open { overflow: hidden; }
+  .lb { position: fixed; inset: 0; z-index: 140; display: grid; place-items: center; padding: 70px 24px 40px; background: rgba(14,14,14,.9); backdrop-filter: blur(6px); opacity: 0; transition: opacity .22s; }
+  .lb[hidden] { display: none; }
+  .lb.in { opacity: 1; }
+  .lb figure { position: relative; margin: 0; display: grid; gap: 12px; justify-items: center; }
+  /* on the card view, the portrait is a button that opens the photo on its own */
+  .lb-face { position: absolute; padding: 0; border: 0; border-radius: 12px; background: transparent; cursor: zoom-in; }
+  .lb-face:focus-visible { outline: 3px solid #f7f6f3; outline-offset: 3px; }
+  .lb.photo .lb-face { display: none; }
+  .lb-back { position: absolute; top: 18px; left: 22px; display: none; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px 8px 12px; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; background: transparent; color: #fff; font: 500 13px var(--body); cursor: pointer; transition: background .2s, border-color .2s; }
+  .lb-back:hover, .lb-back:focus-visible { background: var(--red); border-color: var(--red); }
+  .lb.photo .lb-back { display: flex; }
+  .lb img { width: auto; height: auto; max-width: min(460px, 100%); max-height: calc(100vh - 120px); max-height: calc(100svh - 120px); object-fit: contain; border-radius: 18px; background: #f7f6f3; box-shadow: 12px 12px 0 var(--red), 0 30px 80px rgba(0,0,0,.5); }
+  .lb figcaption { color: #bdbbb5; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; }
+  .lb-close { position: absolute; top: 18px; right: 22px; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 8px 16px 8px 10px; border: 1px solid rgba(255,255,255,.4); border-radius: 999px; background: transparent; color: #fff; font: 500 13px var(--body); cursor: pointer; transition: background .2s, border-color .2s; }
+  .lb-close .x { display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #fff; color: var(--ink); font-size: 12px; }
+  .lb-close:hover, .lb-close:focus-visible { background: var(--red); border-color: var(--red); }
+  @media (max-width: 640px) { .lb { padding: 72px 20px 40px; } .lb-close { top: 12px; right: 12px; } .lb-back { top: 12px; left: 12px; } }
 </style>
 </head>
 <body>
@@ -308,11 +330,15 @@
     <p class="ghost-word" aria-hidden="true">PORTFOLIO</p>
     <h1 class="giant l" aria-label="Namtan">NAM</h1>
     <p class="giant r" aria-hidden="true">TAN</p>
-    <iframe class="badge-frame" src="lab/badge-3d/index.html?embed&v=4" title="Chophaka Choknak ID badge" loading="eager"></iframe>
-    <p class="hero-hint mono" data-th="ลองลากป้าย หรือเอาเมาส์ไปปัดดูนะ" data-en="Try dragging the badge, or brush it with your mouse">ลองลากป้าย หรือเอาเมาส์ไปปัดดูนะ</p>
+    <iframe class="badge-frame" src="lab/badge-3d/index.html?embed&v=14" title="Chophaka Choknak ID badge" loading="eager"></iframe>
+    <p class="hero-hint mono"><span class="hint-t" data-th="ลากหรือเอาเมาส์ปัดป้ายได้ · คลิกรูปเพื่อดูบัตร" data-en="Drag or brush the badge · click the photo to see the card">ลากหรือเอาเมาส์ปัดป้ายได้ · คลิกรูปเพื่อดูบัตร</span> <button class="hint-btn" type="button" data-th="เปิดบัตร" data-en="Open card">เปิดบัตร</button></p>
     <script>/* touch screens have no mouse to brush the badge with: only offer the drag */
       if (matchMedia('(hover: none)').matches) { const h = document.querySelector('.hero-hint');
-        h.dataset.th = h.textContent = 'ลองลากป้ายดูนะ'; h.dataset.en = 'Try dragging the badge'; }</script>
+        const t = h.querySelector('.hint-t'); t.dataset.th = t.textContent = 'ลากป้ายได้ · แตะรูปเพื่อดูบัตร'; t.dataset.en = 'Drag the badge · tap the photo'; }
+      // the button opens the same card view as tapping the photo, for keyboards and screen readers
+      document.querySelector('.hint-btn').addEventListener('click', () => {
+        try { document.querySelector('iframe.badge-frame').contentWindow.__badge?.openCard?.(); } catch {}
+      });</script>
 
     <span class="side-word mono">Portfolio · Fullstack Developer Intern</span>
     <img class="deco spark" src="img/deco/sparkle.png" alt="" aria-hidden="true">
@@ -373,9 +399,9 @@
           <img class="plate" src="img/deco/photobooth.png" alt="" aria-hidden="true">
           <div class="out">
             <div class="strip" id="strip">
-              <figure class="f1"><img src="assets/photo.jpg" alt="Chophaka Choknak"></figure>
-              <figure class="f2"><img src="assets/photo.jpg" alt=""></figure>
-              <figure class="f3"><img src="assets/photo.jpg" alt=""></figure>
+              <figure class="f1"><img src="assets/photo-strip.jpg" alt="Chophaka Choknak"></figure>
+              <figure class="f2"><img src="assets/photo-strip.jpg" alt=""></figure>
+              <figure class="f3"><img src="assets/photo-strip.jpg" alt=""></figure>
               <p>Chophaka</p>
             </div>
           </div>
@@ -513,7 +539,7 @@ b?.addEventListener('click', async () => {
   const tick = () => {
     raf = 0;
     const top = booth.getBoundingClientRect().top, vh = innerHeight;
-    const t = Math.min(1, Math.max(0, (vh * .9 - top) / vh));       // starts as the plate comes up, done as it leaves the top
+    const t = Math.min(1, Math.max(0, (vh * .9 - top) / (vh * .6)));   // starts as the plate comes up, fully out by the time it reaches ~30% from the top
     const p = t * t * (3 - 2 * t);       // smoothstep: eases in and out
     strip.style.setProperty('--p', p.toFixed(4));
     if (Math.abs(p - lastP) > 0.002 && p > 0 && p < 1) window.uiSound?.play('print');   // motor runs only while the strip moves
@@ -557,6 +583,81 @@ document.querySelectorAll('.s6').forEach(k => k.addEventListener('keydown', e =>
 // the cards fan out (riffle), each card you point at lifts (flip)
 document.querySelector('.stage')?.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') window.uiSound?.play('riffle'); });
 document.querySelectorAll('.fcard').forEach(c => c.addEventListener('pointerenter', () => window.uiSound?.play('flip')));
+</script>
+<script>
+// tap the photo on the 3D badge → see the card front full size; tap the face on that card → the photo on its own
+(() => {
+  const lb = document.createElement('div');
+  lb.className = 'lb'; lb.hidden = true;
+  lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-modal', 'true');
+  lb.innerHTML = `<button class="lb-back" type="button"><span aria-hidden="true">←</span><span class="t"></span></button>
+    <button class="lb-close" type="button"><span class="x" aria-hidden="true">✕</span><span class="t"></span></button>
+    <figure><img alt=""><button class="lb-face" type="button"></button></figure>`;
+  document.body.append(lb);
+  const btn = lb.querySelector('.lb-close'), back = lb.querySelector('.lb-back'), face = lb.querySelector('.lb-face'), img = lb.querySelector('img');
+  const PHOTO_SRC = 'assets/photo-badge.jpg';
+  const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let last = null, card = null;
+  const en = () => document.documentElement.lang === 'en';
+  function pop() {
+    if (!reduce()) img.animate([{ opacity: 0, scale: .94 }, { opacity: 1, scale: 1 }], { duration: 320, easing: 'cubic-bezier(.16, 1, .3, 1)' });
+  }
+  function showCard() {
+    lb.classList.remove('photo');
+    img.src = card;   // the card front exactly as painted on the badge, in the current language
+    img.alt = en() ? 'ID card: Chophaka Choknak (Namtan), 3rd year, applying for Fullstack Developer Intern, Suranaree University of Technology'
+                   : 'บัตร: ช่อผกา จอกนาค (Namtan) ปี 3 สมัครตำแหน่ง Fullstack Developer Intern มหาวิทยาลัยเทคโนโลยีสุรนารี';
+    lb.setAttribute('aria-label', img.alt);
+  }
+  function showPhoto() {
+    lb.classList.add('photo');
+    img.src = PHOTO_SRC;
+    img.alt = en() ? 'Photo of Chophaka Choknak' : 'รูปของช่อผกา จอกนาค';
+    lb.setAttribute('aria-label', img.alt);
+    pop(); window.uiSound?.play('pop');
+    back.focus({ focusVisible: false });
+  }
+  function open(data) {
+    if (!lb.hidden || !data?.card) return;
+    card = data.card;
+    const r = data.photo || { x: .2135, y: .1709, w: .5729, h: .4695 };   // where the face sits on the card, as fractions
+    Object.assign(face.style, { left: r.x * 100 + '%', top: r.y * 100 + '%', width: r.w * 100 + '%', height: r.h * 100 + '%' });
+    btn.querySelector('.t').textContent = en() ? 'Close' : 'ปิด';
+    btn.setAttribute('aria-label', en() ? 'Close' : 'ปิด');
+    back.querySelector('.t').textContent = en() ? 'Card' : 'บัตร';
+    back.setAttribute('aria-label', en() ? 'Back to the ID card' : 'กลับไปที่บัตร');
+    face.setAttribute('aria-label', en() ? 'View the photo full size' : 'ดูรูปเต็ม');
+    showCard();
+    last = document.activeElement;
+    lb.hidden = false; document.documentElement.classList.add('lb-open');
+    window.uiSound?.play('pop');
+    requestAnimationFrame(() => lb.classList.add('in'));
+    pop();
+    btn.focus({ focusVisible: false });
+  }
+  function close() {
+    if (lb.hidden) return;
+    lb.classList.remove('in'); document.documentElement.classList.remove('lb-open');
+    setTimeout(() => { lb.hidden = true; lb.classList.remove('photo'); }, 220);
+    last?.focus?.();
+  }
+  addEventListener('message', e => { if (e.origin === location.origin && e.data?.type === 'badge-photo') open(e.data); });
+  btn.addEventListener('click', close);
+  face.addEventListener('click', showPhoto);
+  back.addEventListener('click', () => { showCard(); pop(); window.uiSound?.play('flip'); face.focus({ focusVisible: false }); });
+  lb.addEventListener('click', e => { if (e.target === lb || e.target.tagName === 'FIGURE') close(); });   // the dark backdrop
+  lb.addEventListener('wheel', e => e.preventDefault(), { passive: false });
+  addEventListener('keydown', e => {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') { lb.classList.contains('photo') ? back.click() : close(); }   // Esc steps back from the photo to the card first
+    else if (e.key === 'Tab') {                                                           // keep focus inside the viewer
+      const f = [...lb.querySelectorAll('button')].filter(b => b.offsetParent);
+      const i = f.indexOf(document.activeElement);
+      if (e.shiftKey && i <= 0) { e.preventDefault(); f.at(-1).focus(); }
+      else if (!e.shiftKey && i === f.length - 1) { e.preventDefault(); f[0].focus(); }
+    }
+  });
+})();
 </script>
 </body>
 </html>
