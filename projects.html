@@ -294,19 +294,21 @@ let L = lang;
 
 /* all text copied verbatim from content/portfolio-content.md — do not invent numbers */
 const P = [
-  { id: 'baanmeow', cat: 'web', img: 'baanmeow-home.jpg', gallery: ['baanmeow-home.jpg', 'baanmeow-rooms.jpg'],
+  { id: 'baanmeow', cat: 'web', img: 'baanmeow-room-day.jpg', gallery: ['baanmeow-room-day.jpg', 'baanmeow-room-night.jpg', 'baanmeow-studio.jpg', 'baanmeow-calendar.jpg'],
     short: ['บ้านเหมียว', 'Baan Meow'],
     title: ['บ้านเหมียว ออฟฟิศ AI สำหรับครีเอเตอร์ TikTok affiliate', 'Baan Meow, an AI office for TikTok affiliate creators'],
     period: ['ธ.ค. 2569 · โปรเจกต์ส่วนตัว กำลังพัฒนา', 'Dec 2026 · personal project, in progress'],
     points: [
+      ['หน้าแรกเป็นห้องสองชั้นแบบไอโซเมตริกที่มีชีวิต แสงเปลี่ยนตามเวลาจริง มีฝน เปิดปิดโคมไฟได้ เด็กผู้หญิงกับแมวเดินไปตรงที่แตะ และมีสัตว์ผู้ช่วย 6 ตัวประจำแต่ละห้อง วาดด้วย WebGL โดยไม่ใช้ไลบรารี 3D', 'The home page is a living two-storey isometric room: light follows the real time of day, it can rain, lamps switch on and off, the girl and the cat walk to where you tap, and 6 animal helpers each look after a room; drawn in WebGL with no 3D library'],
       ['แดชบอร์ดสไตล์เกมเลี้ยงแมว แบ่ง 6 ห้องตามงาน: สินค้า, คิวถ่ายและบท, สถิติและเวลาโพสต์, แผนงาน, รายรับรายจ่าย, ดีลแบรนด์และงานรับตัด', 'A cat-raising game dashboard with 6 rooms: products, shoot queue and scripts, stats and post times, planning, money, brand deals and editing jobs'],
       ['AI ในหน้าเว็บอ่านบรีฟแบรนด์และแคปหน้าจอ แล้วกรอกข้อมูล เขียนบท และวางแผนตัดต่อให้', 'In-page AI reads brand briefs and screenshots, then fills in the data, drafts scripts and plans the edit'],
+      ['สั่งทีม AI ให้แก้ดีล คลิป และแผนงานได้ รายการที่ต้องตรวจจะรอให้ฉันกดยืนยันก่อน และกดย้อนกลับได้', 'I can ask the AI team to change deals, clips and plans; changes that need checking wait for my confirmation, and they can be undone'],
       ['เชื่อม TikTok API ทางการด้วย OAuth เพื่อดึงยอดวิว ไลก์ คอมเมนต์ และแชร์ของคลิปในช่องตัวเอง ให้ผู้ช่วยในบ้านใช้วางแผนทุกเช้า ตัวเชื่อมรันบน Cloudflare Workers และเก็บโทเคนไว้ฝั่งเซิร์ฟเวอร์เท่านั้น', 'Connects to the official TikTok API with OAuth to pull views, likes, comments and shares for my own clips, which the in-house assistant uses for each morning’s plan; the bridge runs on Cloudflare Workers and keeps tokens on the server only'],
       ['ทีม AI อัตโนมัติ 10 ทีมทำงานตามรอบเวลา เช่น สรุปงานตอนเช้า วางแผนรายวัน และนำเข้าไฟล์จาก Google Drive โดย AI แค่ร่าง ไม่โพสต์เอง', '10 scheduled AI agents, e.g. a morning brief, daily planning and Google Drive imports; they only draft and never post'],
       ['นำเข้า Excel คำสั่งซื้อ affiliate แล้วคิดค่าคอมต่อคลิปและต่อ 1,000 วิว เพื่อเลือกคลิปที่ควรทำภาค 2', 'Imports affiliate order spreadsheets to work out commission per clip and per 1,000 views, to pick which clips deserve a sequel'],
-      ['พัฒนาร่วมกับ AI (Claude): ฉันเป็นเจ้าของโจทย์ ออกแบบ flow และฟีเจอร์ และทดสอบกับข้อมูลช่องตัวเอง · รูปและเดโมใช้ข้อมูลตัวอย่าง เดโมไม่มี AI', 'Built together with AI (Claude): I own the problem, designed the flows and features, and test it on my own channel’s data · screenshots and demo use sample data; the demo has no AI'],
+      ['พัฒนาร่วมกับ AI (Claude): ฉันเป็นเจ้าของโจทย์ ออกแบบ flow และฟีเจอร์ และทดสอบกับข้อมูลช่องตัวเอง · รูปและเดโมใช้ข้อมูลตัวอย่าง เดโมเป็นเวอร์ชันก่อนหน้า ยังไม่มีห้องมีชีวิตและไม่มี AI', 'Built together with AI (Claude): I own the problem, designed the flows and features, and test it on my own channel’s data · screenshots and demo use sample data; the demo is an earlier version, without the living room or AI'],
     ],
-    tech: 'HTML · CSS · JavaScript · JSON document database · Claude AI · TikTok API (OAuth) · Cloudflare Workers · Metricool · Google Drive · Playwright',
+    tech: 'HTML · CSS · JavaScript · WebGL · Web Audio API · JSON document database · Claude AI · TikTok API (OAuth) · Cloudflare Workers · Metricool · Google Drive · Playwright',
     link: ['https://baanmeow-demo.netlify.app', 'เปิดเดโม ↗︎', 'Open the demo ↗︎'] },   // demo link ONLY
   { id: 'merry', cat: 'web', img: 'merry-decorate.jpg', gallery: ['merry-decorate.jpg', 'merry-send.jpg'],
     short: ['Merry Letters', 'Merry Letters'],
