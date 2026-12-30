@@ -4,10 +4,14 @@ import {C} from '../theme';
 import {float, pop, s, squash, tw, EASE} from '../components/anim';
 import {CARD, Captions, DemoTag, Doodle, Paper, PawStamp, Pic, Screen, SectionHead, Spot, Sticker, Tap, Tape, cam, circlePath, toStage, type Key} from '../components/ui';
 import {LABELS, sceneOf} from '../content';
+import rec from '../rec.json';
 
 // กล้องต่อเนื่องเส้นเดียว (ไม่กระโดด) อุ้งเท้าจึงอยู่บนปุ่มจริงตลอด
 // กดกรอง → รอให้อุ้งเท้าจางก่อน แล้วซูมเข้าการ์ดผลลัพธ์ ค้างถึงจบฉาก
-const KEYS: Key[] = [{t: 0, x: 585, y: 1025, z: 1}, {t: 1.6, x: 585, y: 1025, z: 1}, {t: 2.2, x: 585, y: 980, z: 1.1}, {t: 3.05, x: 585, y: 980, z: 1.1}, {t: 3.65, x: 490, y: 1125, z: 1.42}, {t: 6, x: 490, y: 1128, z: 1.44}];
+// ตำแหน่งชิป/ป้ายอ่านจากภาพที่แคปจริง (src/rec.json)
+const CHIP = {x: rec.pChip[0] + rec.pChip[2] / 2, y: rec.pChip[1] + rec.pChip[3] / 2};
+const BADGE = {x: rec.pBadge[0] + rec.pBadge[2] / 2, y: rec.pBadge[1] + rec.pBadge[3] / 2};
+const KEYS: Key[] = [{t: 0, x: 585, y: CHIP.y + 300, z: 1}, {t: 1.6, x: 585, y: CHIP.y + 300, z: 1}, {t: 2.2, x: 585, y: CHIP.y + 250, z: 1.1}, {t: 3.05, x: 585, y: CHIP.y + 250, z: 1.1}, {t: 3.65, x: 490, y: BADGE.y - 25, z: 1.42}, {t: 6, x: 490, y: BADGE.y - 22, z: 1.44}];
 const TAP = 2.55;
 
 /** กล่องที่ฝาติดกับตัวกล่อง เปิดออกจากบานพับด้านข้าง */
@@ -37,8 +41,8 @@ export const S4Product: React.FC = () => {
   const inP = tw(f, 0, hit, 0, 1, EASE.out);
   const [sx, sy] = squash(f, hit, 0.18);
   const openK = pop(f, s(1.15), 13, 130);
-  const chip = toStage(view, 531, 729);
-  const badge = toStage(view, 501, 1149); // ป้าย "เหลือ 4 วัน" หลังกรอง
+  const chip = toStage(view, CHIP.x, CHIP.y);
+  const badge = toStage(view, BADGE.x, BADGE.y); // ป้าย "เหลือ 4 วัน" หลังกรอง
   return (
     <AbsoluteFill>
       <Paper color={C.mint} grid="rgba(255,255,255,.6)" />
@@ -46,7 +50,7 @@ export const S4Product: React.FC = () => {
       <PawStamp x={90} y={1480} rot={-20} at={30} opacity={0.5} />
       {openK > 0 && (
         <AbsoluteFill style={{scale: String(0.3 + 0.7 * openK), translate: `0 ${float(f, 2, 4, 30)}px`, opacity: tw(f, s(1.15), s(1.25), 0, 1), transformOrigin: '540px 800px'}}>
-          <Screen src={f >= s(TAP) + 3 ? 'screens/product_free_al.png' : 'screens/product.png'} view={view} />
+          <Screen src={f >= s(TAP) + 3 ? 'rec/p_free.png' : 'rec/p_all.png'} view={view} />
         </AbsoluteFill>
       )}
       {f < s(1.5) && (
@@ -55,14 +59,14 @@ export const S4Product: React.FC = () => {
         </div>
       )}
       <Pic src={f < s(3.2) ? 'img/staff_rabbit_moods_happy_a.webp' : f % 40 < 20 ? 'img/staff_rabbit_moods_happy_b.webp' : 'img/staff_rabbit_moods_happy_a.webp'} w={170} x={945} y={205 + (1 - pop(f, s(1.5), 10, 150)) * -600} rot={float(f, 4, 3, 14)} />
-      <Spot view={view} r={[100, 955, 778, 245]} from={s(3.65)} />
-      <Doodle d={circlePath(chip.x, chip.y, 205 * chip.k, 82 * chip.k)} at={s(2.05)} out={s(TAP) + 16} width={11} />
+      <Spot view={view} r={[rec.pCard[0] + 24, rec.pCard[1] + 24, 780, BADGE.y + 62 - rec.pCard[1] - 24]} from={s(3.65)} />
+      <Doodle d={circlePath(chip.x, chip.y, (rec.pChip[2] / 2 + 18) * chip.k, 82 * chip.k)} at={s(2.05)} out={s(TAP) + 16} width={11} />
       <Tap x={chip.x + 40} y={chip.y + 14} at={s(TAP)} />
       <Sticker x={540} y={1310} at={s(1.35)} out={s(1.95)} size={46} rot={-4} bg={C.butter} tape>{LABELS.productSteps[0]}</Sticker>
       <Sticker x={540} y={1310} at={s(2.05)} out={s(3.95)} size={46} rot={3} bg={C.white} tape>{LABELS.productSteps[1]}</Sticker>
       <Sticker x={540} y={1310} at={s(4.1)} size={50} rot={-4} bg={C.blush}>{LABELS.productSteps[2]}</Sticker>
       {/* วงกลมวาดมือรอบจำนวนวันคงเหลือ (วาดเสร็จตอนพูด “เหลืออีก 4 วัน”) */}
-      {f >= s(3.7) && <Doodle d={circlePath(badge.x, badge.y, 150 * badge.k, 48 * badge.k)} at={s(3.7)} width={11} color={C.accent} />}
+      {f >= s(3.7) && <Doodle d={circlePath(badge.x, badge.y, (rec.pBadge[2] / 2 + 22) * badge.k, 50 * badge.k)} at={s(3.7)} width={11} color={C.accent} />}
       <Tape x={CARD.left + 40} y={CARD.top - 34} rot={-30} at={s(1.4)} color={C.butter} />
       <Tape x={CARD.left + CARD.w - 40} y={CARD.top - 34} rot={28} at={s(1.5)} color={C.blush} />
       <SectionHead title={sc.head[0]} sub={sc.head[1]} kicker={sc.kicker} icon="ic_box" color={C.butter} />

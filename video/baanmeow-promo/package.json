@@ -3,7 +3,7 @@
   "private": true,
   "scripts": {
     "studio": "remotion studio",
-    "capture": "node scripts/capture.cjs",
+    "capture": "node scripts/capture_rec.cjs",
     "audio": "python3 scripts/make_audio.py",
     "vo": "python3 scripts/make_guide_vo.py",
     "capture:v2": "node scripts/v2/capture.cjs",

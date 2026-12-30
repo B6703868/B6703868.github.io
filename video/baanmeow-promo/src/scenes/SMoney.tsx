@@ -6,8 +6,8 @@ import {CARD, Captions, DemoTag, Doodle, Paper, Pic, SectionHead, Sparkle, Spot,
 import {LABELS, sceneOf} from '../content';
 import rec from '../rec.json';
 
-// จังหวะ (วินาทีในฉาก): เปิดกระปุก → กดใส่ไฟล์ → ไฟล์ลอยเข้าหมู → ผลอ่านไฟล์ → กดเพิ่ม → เงินเข้า
-const BTN = 1.15, PICK = 1.72, LAND = 2.55, PREVIEW = 2.82, ADD = 4.0, TAP_ADD = 4.45, AFTER = 4.62;
+// จังหวะ (วินาทีในฉาก): เปิดกระปุก → กดใส่ไฟล์ → ไฟล์ลอยเข้าหมู → ผลอ่านไฟล์ → กดเพิ่ม → เงินเข้า → การ์ดสรุปเดือน
+const BTN = 1.15, PICK = 1.72, LAND = 2.55, PREVIEW = 2.82, ADD = 4.0, TAP_ADD = 4.45, AFTER = 4.62, CARDBTN = 5.75, TAP_CARD = 6.0, CARDVIEW = 6.17;
 
 const mid = (r: number[]) => ({x: r[0] + r[2] / 2, y: r[1] + r[3] / 2});
 
@@ -54,21 +54,24 @@ export const SMoney: React.FC = () => {
   const f = useCurrentFrame();
   const sc = sceneOf('money');
   const imp = mid(rec.importBtn), add = mid(rec.addBtn);
-  const src = f < s(BTN) ? 'rec/money_tiktok0.png' : f < s(PICK) ? 'rec/money_btn.png' : f < s(PREVIEW) ? 'rec/money_pick.png' : f < s(ADD) ? 'rec/money_preview.png' : f < s(AFTER) ? 'rec/money_add.png' : 'rec/money_after.png';
+  const src = f < s(BTN) ? 'rec/money_before.png' : f < s(PICK) ? 'rec/money_btn.png' : f < s(PREVIEW) ? 'rec/money_pick.png' : f < s(ADD) ? 'rec/money_preview.png' : f < s(AFTER) ? 'rec/money_add.png' : f < s(CARDBTN) ? 'rec/money_after.png' : 'rec/money_cardbtn.png';
   const fileY = rec.fileField[1] + rec.fileField[3] / 2;
   const keys: Record<string, Key[]> = {
-    'rec/money_tiktok0.png': [{t: 0, x: 585, y: 900, z: 1}, {t: 0.5, x: 585, y: 900, z: 1}, {t: 1.0, x: 585, y: 960, z: 1.14}],
+    'rec/money_before.png': [{t: 0, x: 585, y: 1000, z: 1}, {t: 0.4, x: 585, y: 1000, z: 1}, {t: 1.0, x: 585, y: 860, z: 1.16}],
     'rec/money_btn.png': [{t: BTN, x: 585, y: imp.y, z: 1.08}, {t: PICK, x: 520, y: imp.y, z: 1.2}],
     'rec/money_pick.png': [{t: PICK, x: 585, y: fileY, z: 1.04}, {t: PREVIEW, x: 585, y: fileY, z: 1.1}],
     'rec/money_preview.png': [{t: PREVIEW, x: 585, y: 1240, z: 1.04}, {t: 3.25, x: 585, y: 1240, z: 1.06}, {t: 3.65, x: 585, y: 1880, z: 1.06}],
     'rec/money_add.png': [{t: ADD, x: 585, y: add.y - 420, z: 1.04}, {t: TAP_ADD, x: 540, y: add.y - 300, z: 1.1}],
-    'rec/money_after.png': [{t: AFTER, x: 585, y: 960, z: 1.06}, {t: 5.2, x: 585, y: 1000, z: 1.14}, {t: 6.5, x: 585, y: 1005, z: 1.15}],
+    'rec/money_after.png': [{t: AFTER, x: 585, y: 900, z: 1.1}, {t: CARDBTN, x: 585, y: 900, z: 1.16}],
+    'rec/money_cardbtn.png': [{t: CARDBTN, x: 585, y: rec.cardBtn[1] - 120, z: 1.06}, {t: TAP_CARD, x: 560, y: rec.cardBtn[1] - 100, z: 1.12}],
   };
   const view = cam(f, keys[src]);
   // การ์ดเลื่อนเปลี่ยนหน้า: ดันขึ้นจากล่างทุกครั้งที่หน้าจอเปลี่ยน
-  const swapAt = [0, BTN, PICK, PREVIEW, ADD, AFTER].map(s).filter((a) => f >= a).pop() ?? 0;
+  const swapAt = [0, BTN, PICK, PREVIEW, ADD, AFTER, CARDBTN].map(s).filter((a) => f >= a).pop() ?? 0;
   const slide = swapAt === 0 ? (1 - pop(f, 0, 15, 120)) * 700 : (1 - tw(f, swapAt, swapAt + 12, 0, 1)) * 90;
-  const got = toStage(view, rec.got675[0] + 135, rec.got675[1] + 75);
+  const reg = f < s(AFTER) ? rec.register : rec.registerAfter;
+  const regAt = toStage(view, reg[0] + reg[2] / 2, reg[1] + reg[3] / 2), piggyAt = toStage(view, 930, 830), cardBtnAt = toStage(view, mid(rec.cardBtn).x, mid(rec.cardBtn).y);
+  const cardW = 860, cardH = rec.card[3] * (cardW / rec.card[2]);
   // หมูกระปุกโผล่มารับไฟล์
   const pig = pop(f, s(PICK - 0.05), 11, 170) * tw(f, s(PREVIEW - 0.1), s(PREVIEW + 0.1), 1, 0);
   const [px, py] = f >= s(LAND) ? squash(f, s(LAND), 0.18) : [1, 1];
@@ -78,10 +81,21 @@ export const SMoney: React.FC = () => {
   return (
     <AbsoluteFill>
       <Paper color="#FBEFD0" grid="rgba(255,255,255,.75)" />
-      <AbsoluteFill style={{translate: `0 ${slide}px`}}>
-        <Screen src={src} view={view} />
-      </AbsoluteFill>
-      {f < s(BTN) && <Spot view={view} r={[rec.got675[0], rec.got675[1], 1010, rec.got675[3]]} from={s(0.45)} />}
+      {f < s(CARDVIEW) && (
+        <AbsoluteFill style={{translate: `0 ${slide}px`}}>
+          <Screen src={src} view={view} />
+        </AbsoluteFill>
+      )}
+      {/* ยอดบนเครื่องคิดเงิน: ก่อนนำเข้า ฿590 → หลังนำเข้า ฿1,265 */}
+      {f >= s(0.55) && f < s(BTN) && <Doodle d={circlePath(regAt.x, regAt.y, 215 * regAt.k, 80 * regAt.k)} at={s(0.55)} />}
+      {f >= s(AFTER + 0.25) && f < s(CARDBTN) && <Doodle d={circlePath(regAt.x, regAt.y, 235 * regAt.k, 85 * regAt.k)} at={s(AFTER + 0.25)} dur={16} />}
+      {/* การ์ดสรุปเดือนของจริง เลื่อนดูจากบนลงล่าง */}
+      {f >= s(CARDVIEW) && (
+        <div style={{position: 'absolute', left: CARD.left, top: CARD.top, width: cardW, height: CARD.h, overflow: 'hidden', borderRadius: 54, border: `10px solid ${C.white}`, outline: `6px solid ${C.brown}`, marginLeft: -10, marginTop: -10, background: C.cream, boxShadow: '0 40px 70px rgba(94,58,40,.35)', scale: String(0.6 + 0.4 * pop(f, s(CARDVIEW), 11, 160))}}>
+          <Img src={staticFile('rec/money_card.png')} style={{position: 'absolute', left: 0, top: -tw(f, s(6.9), s(7.75), 0, cardH - CARD.h, EASE.inOut), width: cardW}} />
+        </div>
+      )}
+      {f >= s(CARDVIEW) && [[150, 500], [960, 540], [130, 1150], [975, 1120]].map(([x, y], i) => <Sparkle key={i} x={x} y={y} size={62} at={s(CARDVIEW + 0.1) + i * 4} seed={i} />)}
       {f >= s(PREVIEW) && f < s(3.3) && <Spot view={view} r={rec.paidRow as [number, number, number, number]} from={s(PREVIEW + 0.08)} />}
       {f >= s(3.65) && f < s(ADD) && (
         <>
@@ -89,8 +103,9 @@ export const SMoney: React.FC = () => {
           <Doodle d={circlePath(toStage(view, 672, 2115).x, toStage(view, 672, 2115).y, 72 * toStage(view, 0, 0).k, 62 * toStage(view, 0, 0).k)} at={s(3.76)} dur={14} />
         </>
       )}
-      <Tap x={toStage(view, imp.x, imp.y).x} y={toStage(view, imp.x, imp.y).y} at={s(BTN + 0.42)} until={s(PICK)} />
-      <Tap x={toStage(view, add.x, add.y).x} y={toStage(view, add.x, add.y).y} at={s(TAP_ADD)} until={s(AFTER)} />
+      <Tap x={toStage(view, imp.x, imp.y).x + 200} y={toStage(view, imp.x, imp.y).y} at={s(BTN + 0.42)} until={s(PICK)} />
+      <Tap x={toStage(view, add.x, add.y).x + 120} y={toStage(view, add.x, add.y).y} at={s(TAP_ADD)} until={s(AFTER)} />
+      <Tap x={cardBtnAt.x + 215} y={cardBtnAt.y + 8} at={s(TAP_CARD)} until={s(CARDVIEW)} />
       {/* ไฟล์ลอยเข้ากระปุก */}
       {pig > 0 && (
         <div style={{position: 'absolute', left: 540 - 200, top: 1010, width: 400, scale: String(pig), transformOrigin: '50% 100%'}}>
@@ -104,16 +119,15 @@ export const SMoney: React.FC = () => {
       )}
       <Coins x={540} y={1100} at={s(LAND)} n={8} spread={0.7} life={32} />
       {/* เหรียญเด้งชิดขอบขวา และอยู่หลังป้ายผล: ไม่บังตัวเลข */}
-      <Coins x={962} y={1190} at={s(AFTER + 0.1)} n={9} spread={0.3} />
+      <Coins x={piggyAt.x} y={piggyAt.y - 40} at={s(AFTER + 0.1)} n={9} spread={0.3} />
       {/* ผลจริง: ตัดป้ายแจ้งของเว็บจากภาพมาเด้งให้อ่านชัด */}
-      {toastIn > 0 && (
-        <div style={{position: 'absolute', left: 540 - 400, top: 1090, width: 800, height: rec.toast[3] * k, overflow: 'hidden', borderRadius: 999, border: `8px solid ${C.white}`, boxShadow: '0 22px 36px rgba(94,58,40,.4)', scale: String(toastIn), rotate: `${(1 - toastIn) * 8 - 1.5}deg`}}>
+      {toastIn > 0 && f < s(5.2) && (
+        <div style={{position: 'absolute', left: 540 - 400, top: 1120, width: 800, height: rec.toast[3] * k, overflow: 'hidden', borderRadius: 999, border: `8px solid ${C.white}`, boxShadow: '0 22px 36px rgba(94,58,40,.4)', scale: String(toastIn), rotate: `${(1 - toastIn) * 8 - 1.5}deg`}}>
           <Img src={staticFile('rec/money_after.png')} style={{position: 'absolute', left: -rec.toast[0] * k, top: -rec.toast[1] * k, width: 1170 * k}} />
         </div>
       )}
-      {f >= s(5.0) && <Doodle d={circlePath(got.x, got.y, 120 * got.k, 66 * got.k)} at={s(5.0)} />}
-      {[[0, -110], [240, -70], [-110, 40]].map(([dx, dy], i) => f >= s(AFTER + 0.3) && <Sparkle key={i} x={got.x + dx} y={got.y + dy} size={60} at={s(AFTER + 0.3) + i * 4} seed={i} />)}
-      <Sticker x={770} y={470} at={s(5.3)} rot={7} size={46} bg={C.blush}>{LABELS.moneyStamp}</Sticker>
+      {[[0, -110], [240, -70], [-110, 40]].map(([dx, dy], i) => f >= s(AFTER + 0.3) && f < s(CARDBTN) && <Sparkle key={i} x={regAt.x + dx} y={regAt.y + dy} size={60} at={s(AFTER + 0.3) + i * 4} seed={i} />)}
+      <Sticker x={540} y={1308} at={s(4.95)} out={s(CARDVIEW)} rot={-3} size={46} bg={C.blush}>{LABELS.moneyStamp}</Sticker>
       <Pic src={f % 46 < 23 ? 'img/staff_pig_moods_happy_a.webp' : 'img/staff_pig_moods_happy_b.webp'} w={170} x={945} y={205 + (1 - pop(f, s(0.6), 10, 150)) * -600} rot={float(f, 5, 4, 14) + 3} />
       <SectionHead title={sc.head[0]} sub={sc.head[1]} kicker={sc.kicker} icon="ic_piggy" color={C.butter} />
       <Captions caps={sc.caps} />

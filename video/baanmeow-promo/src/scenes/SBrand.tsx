@@ -7,7 +7,7 @@ import {LABELS, sceneOf} from '../content';
 import rec from '../rec.json';
 
 // จังหวะ: แชตแบรนด์เด้ง (ลนลาน) → เปิดตู้จดหมาย → คัดลอกข้อความตอบ → คิดราคา ฿800 → คัดลอกราคา (มั่นใจ)
-const APP = 2.15, TAP_TPL = 2.72, TPL = 2.9, TAP_COPY = 4.12, COPIED = 4.28, RATE = 4.95, TAP_PRICE = 6.3, PRICED = 6.47;
+const APP = 1.8, TAP_TPL = 2.72, TPL = 2.9, TAP_COPY = 4.12, COPIED = 4.28, RATE = 4.95, TAP_PRICE = 6.3, PRICED = 6.47;
 const mid = (r: number[]) => ({x: r[0] + r[2] / 2, y: r[1] + r[3] / 2});
 
 /** กล่องข้อความจากแบรนด์ (วาดเอง ไม่เลียนแบบแอปแชตใด และติดป้ายว่าสมมติ) */
@@ -66,7 +66,8 @@ export const SBrand: React.FC = () => {
   const tpl = mid(rec.tplBtn), copy = mid(rec.copyBtn), price = mid(rec.priceBtn);
   const src = f < s(TPL) ? 'rec/mail_home.png' : f < s(RATE) ? 'rec/mail_tpl.png' : f < s(PRICED) ? 'rec/mail_rate.png' : 'rec/mail_priced.png';
   const keys: Record<string, Key[]> = {
-    'rec/mail_home.png': [{t: APP, x: 585, y: 900, z: 1}, {t: TAP_TPL - 0.25, x: 620, y: tpl.y, z: 1.16}],
+    // เปิดตู้จดหมาย (เห็นซองจดหมาย) แล้วเลื่อนขึ้นไปกดข้อความตอบแบรนด์
+    'rec/mail_home.png': [{t: APP, x: 585, y: 1560, z: 1}, {t: 2.25, x: 585, y: 1560, z: 1.03}, {t: TAP_TPL - 0.1, x: 620, y: tpl.y, z: 1.14}],
     'rec/mail_tpl.png': [{t: TPL, x: 585, y: 1000, z: 1.04}, {t: 3.5, x: 585, y: 1010, z: 1.08}, {t: TAP_COPY - 0.2, x: 470, y: copy.y - 280, z: 1.16}],
     'rec/mail_rate.png': [{t: RATE, x: 585, y: 1040, z: 1.02}, {t: 5.85, x: 585, y: 1085, z: 1.07}, {t: TAP_PRICE - 0.12, x: 540, y: price.y - 380, z: 1.08}],
     'rec/mail_priced.png': [{t: PRICED, x: 540, y: price.y - 380, z: 1.08}, {t: 7.5, x: 540, y: price.y - 400, z: 1.1}],
@@ -92,9 +93,9 @@ export const SBrand: React.FC = () => {
           <Screen src={src} view={view} />
         </AbsoluteFill>
       )}
-      <Tap x={tplAt.x} y={tplAt.y} at={s(TAP_TPL)} until={s(TPL)} />
-      <Tap x={copyAt.x} y={copyAt.y} at={s(TAP_COPY)} until={s(RATE)} />
-      <Tap x={priceAt.x} y={priceAt.y} at={s(TAP_PRICE)} />
+      <Tap x={tplAt.x + 175} y={tplAt.y} at={s(TAP_TPL)} until={s(TPL)} />
+      <Tap x={copyAt.x + 55} y={copyAt.y} at={s(TAP_COPY)} until={s(RATE)} />
+      <Tap x={priceAt.x + 195} y={priceAt.y} at={s(TAP_PRICE)} />
       <Toast src="rec/mail_copied.png" r={rec.copyToast} at={s(COPIED)} out={s(RATE)} y={1070} />
       <Toast src="rec/mail_priced.png" r={rec.priceToast} at={s(PRICED + 0.08)} out={s(9)} y={1100} />
       {f >= s(5.3) && f < s(5.85) && <Doodle d={circlePath(total.x, total.y, 140 * total.k, 84 * total.k)} at={s(5.3)} dur={18} />}

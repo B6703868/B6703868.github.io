@@ -11,14 +11,14 @@ import {S2Problem} from './scenes/S2Problem';
 import {S3Reveal} from './scenes/S3Reveal';
 import {S4Product} from './scenes/S4Product';
 import {S5Studio} from './scenes/S5Studio';
-import {S6Tracking} from './scenes/S6Tracking';
+import {STeam} from './scenes/STeam';
 import {SMoney} from './scenes/SMoney';
 import {SRank} from './scenes/SRank';
 import {SBrand} from './scenes/SBrand';
 import {S7Warm} from './scenes/S7Warm';
 import {S8End} from './scenes/S8End';
 
-export const VIEWS: Record<string, React.FC> = {hook: S1Hook, problem: S2Problem, reveal: S3Reveal, product: S4Product, studio: S5Studio, tracking: S6Tracking, money: SMoney, rank: SRank, brand: SBrand, warm: S7Warm, end: S8End};
+export const VIEWS: Record<string, React.FC> = {hook: S1Hook, problem: S2Problem, reveal: S3Reveal, product: S4Product, studio: S5Studio, team: STeam, money: SMoney, rank: SRank, brand: SBrand, warm: S7Warm, end: S8End};
 
 // ช่วงที่มีคนพูด (วินาทีรวมทั้งคลิป) · รวมช่วงที่เว้นสั้นกว่า 0.7 วิ เพลงจะได้ไม่วูบขึ้นลง
 const SPEECH = voFiles
@@ -67,7 +67,7 @@ const Enter: React.FC<{kind: string; children: React.ReactNode}> = ({kind, child
     const heart = `M 540 ${960 + 30 * k} C ${540 - 55 * k} ${960 - 5 * k}, ${540 - 25 * k} ${960 - 45 * k}, 540 ${960 - 14 * k} C ${540 + 25 * k} ${960 - 45 * k}, ${540 + 55 * k} ${960 - 5 * k}, 540 ${960 + 30 * k} Z`;
     return <AbsoluteFill style={{clipPath: `path('${heart}')`}}>{children}</AbsoluteFill>;
   }
-  if (kind === 'tracking') return <AbsoluteFill style={{translate: `${(1 - p) * 1080}px 0`, filter: `blur(${Math.sin(p * Math.PI) * 14}px)`}}>{children}</AbsoluteFill>;
+  if (kind === 'money') return <AbsoluteFill style={{translate: `${(1 - p) * 1080}px 0`, filter: `blur(${Math.sin(p * Math.PI) * 14}px)`}}>{children}</AbsoluteFill>;
   return <AbsoluteFill>{children}</AbsoluteFill>;
 };
 
@@ -85,7 +85,7 @@ const Exit: React.FC<{kind: string; len: number; children: React.ReactNode}> = (
   return <AbsoluteFill>{children}</AbsoluteFill>;
 };
 
-/** สติกเกอร์ลอก: S6 ถูกลอกจากมุมขวาล่าง เผย S7 */
+/** สติกเกอร์ลอก: ฉากตู้ของถูกลอกจากมุมขวาล่าง เผยฉากทีม AI */
 const Peel: React.FC<{len: number; children: React.ReactNode}> = ({len, children}) => {
   const f = useCurrentFrame();
   const p = tw(f, len, len + 30, 0, 1, EASE.inOut);
@@ -144,11 +144,11 @@ export const Main: React.FC = () => {
       {SCENES.map((sc, i) => {
         const View = VIEWS[sc.id];
         const len = s(sc.seconds);
-        const tail = sc.id === 'tracking' ? 30 : i < SCENES.length - 1 ? T : 0;
+        const tail = sc.id === 'product' ? 30 : i < SCENES.length - 1 ? T : 0;
         const body = <Enter kind={sc.id}><View /></Enter>;
         return (
-          <Sequence key={sc.id} from={s(startOf(sc.id))} durationInFrames={len + tail} name={`${i + 1}. ${sc.id}`} style={{zIndex: sc.id === 'tracking' ? 2 : 1}}>
-            {sc.id === 'tracking' ? <Peel len={len}>{body}</Peel> : <Exit kind={sc.id} len={len}>{body}</Exit>}
+          <Sequence key={sc.id} from={s(startOf(sc.id))} durationInFrames={len + tail} name={`${i + 1}. ${sc.id}`} style={{zIndex: sc.id === 'product' ? 2 : 1}}>
+            {sc.id === 'product' ? <Peel len={len}>{body}</Peel> : <Exit kind={sc.id} len={len}>{body}</Exit>}
           </Sequence>
         );
       })}

@@ -4,9 +4,13 @@ import {C, F} from '../theme';
 import {float, pop, s, tw, EASE} from '../components/anim';
 import {CARD, Captions, DemoTag, Doodle, Paper, Pic, Screen, SectionHead, Sparkle, Spot, Sticker, Tap, cam, circlePath, toStage, SW, type Key} from '../components/ui';
 import {LABELS, sceneOf} from '../content';
+import rec from '../rec.json';
 
 // กดติ๊กตอนพูด “กดเช็กเอา” → ซูมเข้าผลลัพธ์ แล้วค้างราว 1.5 วินาที
-const KEYS: Key[] = [{t: 0, x: 585, y: 865, z: 1}, {t: 0.5, x: 585, y: 865, z: 1}, {t: 1.3, x: 585, y: 1743, z: 1.1}, {t: 2.5, x: 585, y: 1743, z: 1.1}, {t: 3.15, x: 585, y: 1730, z: 1.12}, {t: 4.0, x: 585, y: 1730, z: 1.12}, {t: 4.5, x: 553, y: 690, z: 1.25}, {t: 6, x: 553, y: 690, z: 1.28}];
+const CHECK = {x: rec.sCheck[0] + rec.sCheck[2] / 2, y: rec.sCheck[1] + rec.sCheck[3] / 2};
+const CUT = {x: rec.sCut[0] + rec.sCut[2] / 2, y: rec.sCut[1] + rec.sCut[3] / 2};
+const LIST = rec.sCard1[1] + 120;
+const KEYS: Key[] = [{t: 0, x: 585, y: 900, z: 1}, {t: 0.5, x: 585, y: 900, z: 1}, {t: 1.3, x: 585, y: LIST, z: 1.1}, {t: 2.5, x: 585, y: LIST, z: 1.1}, {t: 3.15, x: 585, y: LIST - 13, z: 1.12}, {t: 4.0, x: 585, y: LIST - 13, z: 1.12}, {t: 4.5, x: CUT.x, y: CUT.y + 40, z: 1.25}, {t: 6, x: CUT.x, y: CUT.y + 40, z: 1.28}];
 const TAP = 3.65, SWAP = 3.85;
 
 /** ชิ้นส่วนการ์ดจริง ตัดจากภาพหน้าจอแล้วยกออกมา */
@@ -18,15 +22,15 @@ const Crop: React.FC<{src: string; r: [number, number, number, number]; w: numbe
     </div>
   );
 };
-const CARD1: [number, number, number, number] = [78, 1431, 1014, 507];
-const CARD2: [number, number, number, number] = [78, 1968, 1014, 300];
+const CARD1 = rec.sCard1 as [number, number, number, number];
+const CARD2 = rec.sCard2 as [number, number, number, number];
 
 export const S5Studio: React.FC = () => {
   const f = useCurrentFrame();
   const sc = sceneOf('studio');
   const view = cam(f, KEYS);
   const enter = pop(f, 4, 14, 110);
-  const check = toStage(view, 981, 1530);
+  const check = toStage(view, CHECK.x, CHECK.y);
   const active = f < s(0.45) ? 0 : f < s(1.36) ? 1 : f < s(TAP) ? 2 : -1;
   // การ์ดงานที่ติ๊กแล้ว ปลิวออกจากรายการ
   const fly = tw(f, s(SWAP), s(SWAP + 0.35), 0, 1, EASE.in);
@@ -40,11 +44,11 @@ export const S5Studio: React.FC = () => {
     <AbsoluteFill>
       <Paper color="#F6E9C9" grid="rgba(255,255,255,.65)" />
       <AbsoluteFill style={{scale: String(1.35 - 0.35 * enter), opacity: Math.min(1, enter * 2), translate: `0 ${float(f, 5, 4, 34)}px`, transformOrigin: '540px 870px'}}>
-        <Screen src={f >= s(SWAP) ? 'screens/studio_done_al.png' : 'screens/studio.png'} view={view} />
+        <Screen src={f >= s(SWAP) ? 'rec/s_after.png' : 'rec/s_before.png'} view={view} />
       </AbsoluteFill>
       {f >= s(SWAP) && fly < 1 && (
         <div style={{position: 'absolute', left: c1.x + fly * 1100, top: c1.y - fly * 180, rotate: `${fly * 16}deg`}}>
-          <Crop src="screens/studio.png" r={CARD1} w={CARD1[2] * c1.k} />
+          <Crop src="rec/s_before.png" r={CARD1} w={CARD1[2] * c1.k} />
         </div>
       )}
       {lift && (
@@ -53,8 +57,8 @@ export const S5Studio: React.FC = () => {
           {[CARD1, CARD2].map((r, i) => {
             const p = pop(f, s(1.45 + i * 0.3), 12, 150);
             return (
-              <div key={i} style={{position: 'absolute', left: 540 - 365, top: i ? 960 : 530, rotate: `${i ? 2 : -2}deg`, scale: String(p * tw(f, s(2.4), s(2.6), 1, 0, EASE.in))}}>
-                <Crop src="screens/studio.png" r={r} w={730} />
+              <div key={i} style={{position: 'absolute', left: 540 - 345, top: i ? 870 : 480, rotate: `${i ? 2 : -2}deg`, scale: String(p * tw(f, s(2.4), s(2.6), 1, 0, EASE.in))}}>
+                <Crop src="rec/s_before.png" r={r} w={690} />
               </div>
             );
           })}
@@ -65,7 +69,7 @@ export const S5Studio: React.FC = () => {
       {f >= s(TAP) && f < s(4.2) && [0, 1, 2, 3, 4, 5].map((i) => <Sparkle key={i} x={check.x + Math.cos(i) * 130} y={check.y + Math.sin(i) * 130} size={70} at={s(TAP) + i * 2} seed={i} />)}
       {f >= s(TAP) && <Sticker x={540} y={1306} at={s(TAP + 0.08)} out={s(4.3)} size={46} rot={-4} bg={C.mint}>{LABELS.studioSteps[3]}</Sticker>}
       {/* ผลลัพธ์จริงหลังกดติ๊ก: งานรอตัดเพิ่มจาก 1 เป็น 2 */}
-      <Spot view={view} r={[268, 606, 200, 80]} from={s(4.45)} />
+      <Spot view={view} r={[rec.sCut[0] - 14, rec.sCut[1] - 10, rec.sCut[2] + 28, rec.sCut[3] + 20]} from={s(4.45)} />
       {f >= s(4.5) && (
         <Sticker x={540} y={1306} at={s(4.5)} size={42} rot={-3} bg={C.blush}>
           ✂️ รอตัด 1 → <span style={{display: 'inline-block', font: `700 60px/1 ${F.cute}`, scale: String(two), transformOrigin: '50% 80%'}}>2</span>

@@ -1,4 +1,4 @@
-// ถ่ายหน้าจอจริงจาก "หน้าอัดคลิป" (ข้อมูลสมมติ) สำหรับฉากกระปุก / คลิปทำเงิน / ตู้จดหมาย
+// ถ่ายหน้าจอจริงจาก "หน้าอัดคลิป" (ข้อมูลสมมติ) สำหรับฉากตู้ของ / ทีม AI / สตูดิโอ / กระปุก / คลิปทำเงิน / ตู้จดหมาย
 // ใช้: REC_DIR=… DEMO_DIR=… STATE_JSON=… XLSX=… node scripts/capture_rec.cjs
 // ผลลัพธ์: public/rec/*.png (1170×2532 เท่าจอเดิม) + src/rec.json (ตำแหน่งปุ่ม/ตัวเลขในพิกัดภาพ)
 const fs = require('fs');
@@ -11,7 +11,7 @@ const shots = {};
 
 (async () => {
   fs.mkdirSync(out, {recursive: true});
-  // ONLY=money|rank|brand ถ่ายซ้ำเฉพาะส่วน (ค่าตำแหน่งของส่วนอื่นคงเดิม)
+  // ONLY=product|team|studio|money|rank|brand ถ่ายซ้ำเฉพาะส่วน (ค่าตำแหน่งของส่วนอื่นคงเดิม)
   const only = process.env.ONLY;
   const json = path.join(__dirname, '..', 'src', 'rec.json');
   const rects = only && fs.existsSync(json) ? JSON.parse(fs.readFileSync(json, 'utf8')) : {};
@@ -56,10 +56,8 @@ const shots = {};
     await pg.evaluate(() => window.open('accounting'));
     await pg.waitForTimeout(900);
     await shot(pg, 'money_before');
-    const tt = pg.locator('#pb').getByText('💰 เงินจาก TikTok', {exact: false}).first();
-    await scrollTo(tt, 250);
-    await shot(pg, 'money_tiktok0');
-    rects.tiktok0 = await rect(pg, pg.locator('#pb .stats, #pb .grid2').filter({hasText: 'กำลังจะเข้า'}).first()).catch(() => null);
+    // ดีไซน์ใหม่: เครื่องคิดเงินโชว์ยอดเหลือ + ใบเสร็จ
+    rects.register = await rect(pg, pg.locator('#pb .u3reg b'));
     const imp = pg.locator('#pb [data-a="mxl"]').first();
     await scrollTo(imp, 470);
     await shot(pg, 'money_btn');
@@ -87,11 +85,111 @@ const shots = {};
     const toastText = await pinToast(pg);
     const toast = pg.locator('.toast.pinned').first();
     if (!/฿675 \(13 วัน\) · แยกคอมได้ 6 คลิป/.test(toastText)) throw new Error('ผลนำเข้าไม่ตรง: ' + toastText);
-    await scrollTo(pg.locator('#pb').getByText('💰 เงินจาก TikTok', {exact: false}).first(), 250);
-    await pg.screenshot({path: `${out}/money_after.png`, timeout: 120000});
+    await pg.locator('#pb').evaluate((el) => (el.scrollTop = 0));
+    await pg.waitForTimeout(1500);
+    await pg.screenshot({path: `${out}/money_after.png`, timeout: 120000, animations: 'disabled'});
     rects.toast = await rect(pg, toast);
-    rects.got675 = await rect(pg, pg.locator('#pb div').filter({hasText: /^฿675\s*ได้แล้ว$/}).last()).catch(() => null);
+    rects.registerAfter = await rect(pg, pg.locator('#pb .u3reg b'));
+    rects.got675 = await rect(pg, pg.locator('#pb .u3rc:not(.u3old)').getByText('ได้แล้ว', {exact: true}).first().locator('xpath=..'));
+    const net = await pg.locator('#pb .u3reg b').innerText();
+    if (net !== '฿1,265') throw new Error('ยอดบนเครื่องคิดเงินไม่ตรง: ' + net);
     console.log('shot money_after |', toastText);
+    await pg.evaluate(() => document.querySelectorAll('.toast').forEach((t) => (t.style.visibility = 'hidden')));
+    const card = pg.locator('#pb [data-a="mcard"]').first();
+    await scrollTo(card, 560);
+    await shot(pg, 'money_cardbtn');
+    rects.cardBtn = await rect(pg, card);
+    await card.click();
+    await pg.waitForTimeout(900);
+    // ขยายจอให้การ์ดสรุปเดือนทั้งใบอยู่ในภาพเดียว (ในคลิปเลื่อนดูจากบนลงล่าง)
+    await pg.setViewportSize({width: 390, height: 1500});
+    await pg.waitForTimeout(900);
+    await pg.locator('#pb .mcard').screenshot({path: `${out}/money_card.png`, timeout: 120000, animations: 'disabled'});
+    rects.card = await rect(pg, pg.locator('#pb .mcard'));
+    console.log('shot money_card', rects.card);
+    if (errors.length) throw new Error(errors[0]);
+    fs.writeFileSync(json, JSON.stringify(rects, null, 1));
+    await close();
+  }
+
+  // ── ตู้ของ: ทั้งหมด → กรองตัวอย่างฟรี ──
+  if (part('product')) {
+    const {pg, errors, close} = await open({state: 'full', dpr: DPR});
+    await pg.evaluate(() => window.open('product'));
+    await pg.waitForTimeout(1200);
+    await shot(pg, 'p_all');
+    const chip = pg.locator('#pb button.chip').filter({hasText: 'ตัวอย่างฟรี'}).first();
+    rects.pChip = await rect(pg, chip);
+    await chip.click();
+    await pg.waitForTimeout(900);
+    await shot(pg, 'p_free');
+    const item = pg.locator('#pb').getByText('กระเป๋าผ้าลายแมว', {exact: true}).first().locator('xpath=ancestor::*[contains(@class,"pcard")][1]');
+    rects.pCard = await rect(pg, item);
+    rects.pBadge = await rect(pg, pg.locator('#pb').getByText('เหลือ 4 วัน', {exact: false}).first());
+    if (errors.length) throw new Error(errors[0]);
+    fs.writeFileSync(json, JSON.stringify(rects, null, 1));
+    await close();
+  }
+
+  // ── สตูดิโอ: ติ๊กถ่ายแล้ว → "รอตัด" เพิ่มจาก 1 เป็น 2 ──
+  if (part('studio')) {
+    const {pg, errors, close} = await open({state: 'full', dpr: DPR});
+    await pg.evaluate(() => window.open('production'));
+    await pg.waitForTimeout(1200);
+    await shot(pg, 's_before');
+    const check = pg.locator('#pb button').filter({hasText: '✓'}).first();
+    rects.sCheck = await rect(pg, check);
+    const cardOf = (i) => pg.locator('#pb button').filter({hasText: '✓'}).nth(i).locator('xpath=ancestor::*[contains(@class,"ccard")][1]');
+    rects.sCard1 = await rect(pg, cardOf(0));
+    rects.sCard2 = await rect(pg, cardOf(1));
+    const cut = () => pg.locator('#pb').getByText(/รอตัด \d/).first().innerText();
+    const before = await cut();
+    await check.click();
+    await pg.waitForTimeout(1500);
+    await hideToast(pg);
+    await shot(pg, 's_after');
+    const after = await cut();
+    if (!/รอตัด 1/.test(before) || !/รอตัด 2/.test(after)) throw new Error(`รอตัดไม่ตรง: ${before} → ${after}`);
+    rects.sCut = await rect(pg, pg.locator('#pb').getByText(/รอตัด \d/).first());
+    if (errors.length) throw new Error(errors[0]);
+    fs.writeFileSync(json, JSON.stringify(rects, null, 1));
+    await close();
+  }
+
+  // ── ทีม AI: ถ่ายถึงตอน "กำลังทำ" เท่านั้น (ตัวจำลองไม่ตอบ จึงไม่มีผลลัพธ์ AI ปลอม) ──
+  if (part('team')) {
+    let {pg, errors, close} = await open({state: 'full', dpr: DPR, ai: true});
+    await pg.evaluate(() => window.open('production'));
+    await pg.waitForTimeout(1500);
+    await pg.locator('#pb .stmini').first().click();
+    await pg.waitForTimeout(900);
+    await shot(pg, 't_staff');
+    rects.tStaff = await rect(pg, pg.locator('#pb .staff').first());
+    await pg.evaluate(() => window.open('product'));
+    await pg.waitForTimeout(1500);
+    await pg.locator('#pb [data-a="pdet"]').first().click();
+    await pg.waitForTimeout(800);
+    const pai = pg.locator('#pb [data-a="pai"]').first();
+    await scrollTo(pai, 470);
+    await shot(pg, 't_pai');
+    rects.tPai = await rect(pg, pai);
+    await pai.click();
+    await pg.waitForTimeout(900);
+    await shot(pg, 't_pai_busy');
+    if (errors.length) throw new Error(errors[0]);
+    await close();
+    ({pg, errors, close} = await open({state: 'full', dpr: DPR, ai: true}));
+    await pg.evaluate(() => window.open('production'));
+    await pg.waitForTimeout(1500);
+    await pg.locator('#pb').getByText('ยังไม่มีข้อมูล').first().click();
+    await pg.waitForTimeout(900);
+    await shot(pg, 't_know');
+    const crs = pg.locator('#pb [data-a="crs"]').first();
+    rects.tCrs = await rect(pg, crs);
+    rects.tKnow = await rect(pg, pg.locator('#pb .know').first());
+    await crs.click();
+    await pg.waitForTimeout(900);
+    await shot(pg, 't_know_busy');
     if (errors.length) throw new Error(errors[0]);
     fs.writeFileSync(json, JSON.stringify(rects, null, 1));
     await close();
@@ -138,6 +236,9 @@ const shots = {};
     const {pg, errors, close} = await open({state: 'full', dpr: DPR});
     await pg.context().grantPermissions(['clipboard-read', 'clipboard-write']);
     await pg.evaluate(() => window.open('brand'));
+    await pg.waitForTimeout(900);
+    // เลื่อนให้แถวปุ่มอยู่บนสุด จะได้เห็นตู้จดหมายกับซองจดหมายในภาพเดียว
+    await scrollTo(pg.locator('#pb [data-a="tpl"]').first(), 150);
     await pg.waitForTimeout(900);
     await shot(pg, 'mail_home');
     rects.tplBtn = await rect(pg, pg.locator('#pb [data-a="tpl"]').first());
