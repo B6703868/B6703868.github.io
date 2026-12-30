@@ -98,6 +98,9 @@ export const SFX: [string, number, string, number][] = [
   ['end', 1.8, 'type', 0.7], ['end', 2.75, 'click', 0.8], ['end', 5.45, 'whoosh', 0.8],
 ];
 
+/** false = ไม่ใส่เสียงพากย์ (พากเองภายหลัง) · true = ใส่ไฟล์ใน public/vo */
+export const VOICE: boolean = false;
+
 export const startOf = (id: string) => {
   let t = 0;
   for (const s of SCENES) { if (s.id === id) return t; t += s.seconds; }

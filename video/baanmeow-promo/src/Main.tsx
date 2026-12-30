@@ -2,10 +2,10 @@ import React from 'react';
 import {AbsoluteFill, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import {Audio} from '@remotion/media';
 import {C, F} from './theme';
-import {SCENES, SFX, startOf} from './content';
+import {SCENES, SFX, startOf, VOICE} from './content';
 import {rnd, s, tw, EASE} from './components/anim';
 import {Parcel, PawShape} from './components/ui';
-import vo from './vo.json';
+import voFiles from './vo.json';
 import {S1Hook} from './scenes/S1Hook';
 import {S2Problem} from './scenes/S2Problem';
 import {S3Reveal} from './scenes/S3Reveal';
@@ -16,6 +16,8 @@ import {S7Warm} from './scenes/S7Warm';
 import {S8End} from './scenes/S8End';
 
 export const VIEWS: Record<string, React.FC> = {hook: S1Hook, problem: S2Problem, reveal: S3Reveal, product: S4Product, studio: S5Studio, tracking: S6Tracking, warm: S7Warm, end: S8End};
+
+const vo = (VOICE ? voFiles : {}) as Record<string, string>;
 
 const T = 18; // ความยาวช่วงเปลี่ยนฉาก (เฟรม)
 
@@ -108,7 +110,7 @@ export const Main: React.FC = () => {
   const spoken = (sec: number) => {
     let k = 0;
     for (const sc of SCENES) {
-      if (!(vo as Record<string, string>)[sc.id]) continue;
+      if (!vo[sc.id]) continue;
       for (const [a, b] of sc.caps) {
         const gap = Math.max(startOf(sc.id) + a - sec, sec - startOf(sc.id) - b, 0);
         k = Math.max(k, 1 - gap / 0.2);
@@ -139,7 +141,7 @@ export const Main: React.FC = () => {
           <Audio src={staticFile(`audio/sfx/${name}.wav`)} volume={vol * (spoken(startOf(scene) + at) > 0.5 ? 0.45 : 0.75)} />
         </Sequence>
       ))}
-      {Object.entries(vo as Record<string, string>).map(([id, file]) => (
+      {Object.entries(vo).map(([id, file]) => (
         <Sequence key={id} from={s(startOf(id))} name={`vo ${id}`}>
           <Audio src={staticFile(file)} />
         </Sequence>

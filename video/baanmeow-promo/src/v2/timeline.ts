@@ -1,6 +1,8 @@
 // V2 · บทพูด จังหวะเสียง และเอฟเฟกต์ (เวลาเป็นวินาทีของทั้งคลิป) แก้ตรงนี้ที่เดียว
 export const FPS = 60;
 export const TOTAL = 50;
+/** false = ไม่ใส่เสียงพากย์ (พากเองภายหลัง) · true = ใส่ไฟล์ใน public/v2/vo · ซับยังแสดงตามเวลาเดิม */
+export const VOICE: boolean = false;
 
 /** จุดเริ่มของแต่ละฉาก (จบ = จุดเริ่มของฉากถัดไป) */
 export const AT = {hook: 0, problem: 3.2, todo: 8, free: 15.5, link: 21, cat: 28, read: 29, brand: 35.3, reward: 40.6, end: 44.6} as const;

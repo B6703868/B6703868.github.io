@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Sequence, staticFile} from 'remotion';
 import {Audio} from '@remotion/media';
 import {s} from '../components/anim';
-import {AT, SceneId, SFX, TOTAL, VO} from './timeline';
+import {AT, SceneId, SFX, TOTAL, VO, VOICE} from './timeline';
 import durations from './vo-durations.json';
 import {Enter, VoCaps} from './ui';
 import {Hook, Problem} from './Intro';
@@ -29,7 +29,7 @@ export const sceneRange = (i: number) => {
 /** ระดับเพลง: หรี่ลงตอนมีเสียงพากย์ (ไล่ 0.2 วิ) */
 const spoken = (sec: number) => {
   let k = 0;
-  for (const [id, at] of VO) {
+  for (const [id, at] of VOICE ? VO : []) {
     const gap = Math.max(at - sec, sec - at - (durations as Record<string, number>)[id], 0);
     k = Math.max(k, 1 - gap / 0.2);
   }
@@ -50,7 +50,7 @@ export const MainV2: React.FC = () => (
     })}
     <VoCaps />
     <Audio src={staticFile('v2/audio/music.wav')} volume={(f) => 0.55 - 0.33 * spoken(f / 60)} />
-    {VO.map(([id, at]) => <Sequence key={id} name={`vo-${id}`} from={s(at)}><Audio src={staticFile(`v2/vo/${id}.wav`)} /></Sequence>)}
+    {VOICE && VO.map(([id, at]) => <Sequence key={id} name={`vo-${id}`} from={s(at)}><Audio src={staticFile(`v2/vo/${id}.wav`)} /></Sequence>)}
     {SFX.map(([at, name, vol], i) => (
       <Sequence key={i} name={`sfx-${name}`} from={s(at)}><Audio src={staticFile(`v2/audio/sfx/${name}.wav`)} volume={vol * (spoken(at) > 0.5 ? 0.45 : 0.72)} /></Sequence>
     ))}

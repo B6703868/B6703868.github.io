@@ -3,6 +3,8 @@
 ```bash
 npm install
 npm run studio    # พรีวิวและเลื่อนดูทีละเฟรม
+# เสียงพากย์ปิดอยู่ (พากเอง) เปิดด้วย VOICE = true ใน src/content.ts หรือ src/v2/timeline.ts
+node scripts/render.mjs --remux        # แก้แต่เสียง: ประกบเสียงใหม่กับภาพเดิม (เติม --v2 สำหรับ V2)
 npm run vo        # สร้างเสียงพากย์ guide จากบทใน content.ts (pip install edge-tts)
 npm run audio     # สร้างเพลง/SFX และหาไฟล์พากย์ใน public/vo
 npm run render    # V1 → out/baanmeow-promo-v1-fixed.mp4 (ต้องมี ffmpeg)
