@@ -6,17 +6,19 @@ import {execFileSync} from 'child_process';
 
 const browserExecutable = process.env.CHROME_PATH || null;
 const v2 = process.argv.includes('--v2');
-const out = v2 ? 'out/baanmeow-promo-v2.mp4' : 'out/baanmeow-promo-v1-fixed.mp4';
+const out = v2 ? 'out/baanmeow-promo-v2.mp4' : 'out/baanmeow-promo-v1-genz.mp4';
 // --remux: เรนเดอร์เฉพาะเสียงใหม่แล้วประกบกับภาพเดิม (ใช้เมื่อแก้แต่เสียง) → <ชื่อเดิม>-novo.mp4
 const remux = process.argv.includes('--remux');
 const AF = 'volume=-1.5dB,alimiter=limit=0.8:level=false';
+// --remux ใช้กับ V1: เสียงชุดใหม่แบบไม่มีเสียงพูด
+const inputProps = remux ? {noVoice: true} : {};
 const serveUrl = await bundle({entryPoint: 'src/index.ts'});
-const composition = await selectComposition({serveUrl, id: v2 ? 'BaanMeowPromoV2' : 'BaanMeowPromo', browserExecutable});
+const composition = await selectComposition({serveUrl, id: v2 ? 'BaanMeowPromoV2' : 'BaanMeowPromo', browserExecutable, inputProps});
 fs.mkdirSync('out/stills', {recursive: true});
 const stills = process.argv.find((a) => a.startsWith('--stills'));
 if (remux) {
   const wav = v2 ? 'out/.audio-v2.wav' : 'out/.audio-v1.wav';
-  await renderMedia({serveUrl, composition, browserExecutable, codec: 'wav', outputLocation: wav, concurrency: 2});
+  await renderMedia({serveUrl, composition, browserExecutable, inputProps, codec: 'wav', outputLocation: wav, concurrency: 2});
   const dest = out.replace('.mp4', '-novo.mp4');
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', out, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', AF, '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', dest]);
   fs.rmSync(wav);

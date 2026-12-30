@@ -5,8 +5,9 @@ import {float, pop, s, tw, EASE} from '../components/anim';
 import {CARD, Captions, DemoTag, Doodle, Paper, Pic, Screen, SectionHead, Sparkle, Spot, Sticker, Tap, cam, circlePath, toStage, SW, type Key} from '../components/ui';
 import {LABELS, SCENES} from '../content';
 
-const KEYS: Key[] = [{t: 0, x: 585, y: 865, z: 1}, {t: 0.5, x: 585, y: 865, z: 1}, {t: 1.3, x: 585, y: 1743, z: 1.1}, {t: 2.5, x: 585, y: 1743, z: 1.1}, {t: 3.0, x: 585, y: 1730, z: 1.12}, {t: 3.75, x: 585, y: 1730, z: 1.12}, {t: 4.35, x: 585, y: 655, z: 1}, {t: 6, x: 585, y: 655, z: 1}];
-const TAP = 3.35, SWAP = 3.55;
+// กดติ๊กตอนพูด “กดเช็กเอา” → ซูมเข้าผลลัพธ์ แล้วค้างราว 1.5 วินาที
+const KEYS: Key[] = [{t: 0, x: 585, y: 865, z: 1}, {t: 0.5, x: 585, y: 865, z: 1}, {t: 1.3, x: 585, y: 1743, z: 1.1}, {t: 2.5, x: 585, y: 1743, z: 1.1}, {t: 3.15, x: 585, y: 1730, z: 1.12}, {t: 4.0, x: 585, y: 1730, z: 1.12}, {t: 4.5, x: 553, y: 690, z: 1.25}, {t: 6, x: 553, y: 690, z: 1.28}];
+const TAP = 3.65, SWAP = 3.85;
 
 /** ชิ้นส่วนการ์ดจริง ตัดจากภาพหน้าจอแล้วยกออกมา */
 const Crop: React.FC<{src: string; r: [number, number, number, number]; w: number}> = ({src, r, w}) => {
@@ -26,11 +27,12 @@ export const S5Studio: React.FC = () => {
   const view = cam(f, KEYS);
   const enter = pop(f, 4, 14, 110);
   const check = toStage(view, 981, 1530);
-  const active = f < s(1.1) ? 0 : f < s(1.9) ? 1 : f < s(TAP) ? 2 : -1;
+  const active = f < s(0.45) ? 0 : f < s(1.36) ? 1 : f < s(TAP) ? 2 : -1;
   // การ์ดงานที่ติ๊กแล้ว ปลิวออกจากรายการ
-  const fly = tw(f, s(SWAP), s(SWAP + 0.45), 0, 1, EASE.in);
+  const fly = tw(f, s(SWAP), s(SWAP + 0.35), 0, 1, EASE.in);
   const c1 = toStage(view, CARD1[0], CARD1[1]);
-  const tag = toStage(view, 790, 648); // ที่ว่างท้ายบรรทัด "รอตัด 2" ไม่ทับข้อความ
+  // สถานะเปลี่ยน: ตัวเลขใหม่เด้งตามหลังป้ายอย่างนุ่มนวล
+  const two = pop(f, s(4.75), 9, 160);
   // ตอนโชว์การ์ดสองใบ หรี่จอด้านหลัง และเรียงไม่ให้ซ้อนกัน
   const lift = f >= s(1.4) && f < s(2.6);
   const dim = tw(f, s(1.4), s(1.6), 0, 1) * tw(f, s(2.4), s(2.6), 1, 0);
@@ -58,17 +60,21 @@ export const S5Studio: React.FC = () => {
           })}
         </>
       )}
-      <Doodle d={circlePath(check.x, check.y, 82 * check.k, 82 * check.k)} at={s(2.95)} out={s(SWAP)} width={11} />
+      <Doodle d={circlePath(check.x, check.y, 82 * check.k, 82 * check.k)} at={s(3.2)} out={s(SWAP)} width={11} />
       <Tap x={check.x + 14} y={check.y + 10} at={s(TAP)} />
-      {f >= s(TAP) && f < s(3.9) && [0, 1, 2, 3, 4, 5].map((i) => <Sparkle key={i} x={check.x + Math.cos(i) * 130} y={check.y + Math.sin(i) * 130} size={70} at={s(TAP) + i * 2} seed={i} />)}
-      {f >= s(TAP) && <Sticker x={735} y={925} at={s(TAP + 0.05)} out={s(3.85)} size={52} rot={-6} bg={C.mint}>{LABELS.studioSteps[3]}</Sticker>}
-      {/* ผลลัพธ์: ตัวเลขงานรอตัดเพิ่มจาก 1 เป็น 2 */}
-      <Spot view={view} r={[268, 606, 200, 80]} from={s(4.4)} />
-      {f >= s(4.55) && <Sticker x={tag.x} y={tag.y - 40} at={s(4.55)} size={31} rot={2} bg={C.blush}>รอตัด +1</Sticker>}
+      {f >= s(TAP) && f < s(4.2) && [0, 1, 2, 3, 4, 5].map((i) => <Sparkle key={i} x={check.x + Math.cos(i) * 130} y={check.y + Math.sin(i) * 130} size={70} at={s(TAP) + i * 2} seed={i} />)}
+      {f >= s(TAP) && <Sticker x={735} y={925} at={s(TAP + 0.05)} out={s(4.3)} size={52} rot={-6} bg={C.mint}>{LABELS.studioSteps[3]}</Sticker>}
+      {/* ผลลัพธ์จริงหลังกดติ๊ก: งานรอตัดเพิ่มจาก 1 เป็น 2 */}
+      <Spot view={view} r={[268, 606, 200, 80]} from={s(4.45)} />
+      {f >= s(4.5) && (
+        <Sticker x={540} y={1322} at={s(4.5)} size={48} rot={-3} bg={C.blush}>
+          ✂️ รอตัด 1 → <span style={{display: 'inline-block', font: `700 72px/1 ${F.cute}`, scale: String(two), transformOrigin: '50% 80%'}}>2</span>
+        </Sticker>
+      )}
       {/* แถบขั้นตอน (อยู่ใต้การ์ด ไม่บังข้อมูล) */}
-      <div style={{position: 'absolute', left: 540, top: 1310, translate: '-50% 0', display: 'flex', gap: 22, alignItems: 'center'}}>
+      <div style={{position: 'absolute', left: 540, top: 1310, translate: '-50% 0', display: 'flex', gap: 22, alignItems: 'center', opacity: tw(f, s(4.3), s(4.48), 1, 0)}}>
         {LABELS.studioSteps.slice(0, 3).map((t, i) => {
-          const p = pop(f, s([0.25, 1.1, 1.9][i]), 9, 200);
+          const p = pop(f, s([0.25, 0.45, 1.36][i]), 9, 200);
           const on = active === i;
           return <div key={t} style={{font: `700 42px/1.5 ${F.cute}`, padding: '4px 32px', borderRadius: 99, border: `5px solid ${C.brown}`, background: on ? C.accent : C.white, color: on ? C.white : C.ink, scale: String(p * (on ? 1.1 : 1)), translate: `0 ${on ? -8 : 0}px`, boxShadow: '0 10px 0 rgba(94,58,40,.18)', whiteSpace: 'nowrap'}}>{t}</div>;
         })}

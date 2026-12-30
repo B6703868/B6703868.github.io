@@ -177,7 +177,7 @@ export const cam = (f: number, keys: Key[]) => {
   return k;
 };
 export const SW = 1170, SH = 2532; // ขนาดภาพหน้าจอที่แคป
-export const CARD = {left: 110, top: 455, w: 860, h: 830}; // เว้นแถวใต้การ์ดไว้วางป้ายขั้นตอน
+export const CARD = {left: 110, top: 455, w: 860, h: 800}; // เว้นแถวใต้การ์ดไว้วางป้ายขั้นตอน
 /** แปลงพิกัดในภาพหน้าจอ → พิกัดบนวิดีโอ ตามกล้องปัจจุบัน */
 export const toStage = (c: {x: number; y: number; z: number}, x: number, y: number) => {
   const k = (CARD.w / SW) * c.z;
@@ -185,13 +185,14 @@ export const toStage = (c: {x: number; y: number; z: number}, x: number, y: numb
   const oy = Math.min(0, Math.max(CARD.h - SH * k, CARD.h / 2 - c.y * k));
   return {x: CARD.left + ox + x * k, y: CARD.top + oy + y * k, k, ox, oy};
 };
-export const Screen: React.FC<{src: string; view: {x: number; y: number; z: number}; children?: React.ReactNode; over?: {src: string; opacity: number}}> = ({src, view, over}) => {
+export const Screen: React.FC<{src: string; view: {x: number; y: number; z: number}; children?: React.ReactNode; over?: {src: string; opacity: number}}> = ({src, view, over, children}) => {
   const {k, ox, oy} = toStage(view, 0, 0);
   const img = {position: 'absolute', left: ox, top: oy, width: SW * k, height: SH * k} as const;
   return (
     <div style={{position: 'absolute', left: CARD.left - 16, top: CARD.top - 16, width: CARD.w, height: CARD.h, border: `10px solid ${C.white}`, outline: `6px solid ${C.brown}`, borderRadius: 54, overflow: 'hidden', background: C.cream, boxShadow: '0 40px 70px rgba(94,58,40,.35)', boxSizing: 'content-box', margin: 6}}>
       <Img src={staticFile(src)} style={img} />
       {over && over.opacity > 0 && <Img src={staticFile(over.src)} style={{...img, opacity: over.opacity}} />}
+      {children}
     </div>
   );
 };
@@ -230,5 +231,5 @@ export const Tap: React.FC<{x: number; y: number; at: number}> = ({x, y, at}) =>
 };
 
 export const DemoTag: React.FC<{text: string}> = ({text}) => (
-  <div style={{position: 'absolute', left: 540, top: 1522, translate: '-50% 0', font: `600 28px/1.6 ${F.text}`, color: C.ink, background: 'rgba(255,253,249,.92)', padding: '2px 22px', borderRadius: 99, border: `3px solid ${C.brown}`, whiteSpace: 'nowrap'}}>{text}</div>
+  <div style={{position: 'absolute', left: 540, top: 1244, translate: '-50% 0', font: `600 26px/1.6 ${F.text}`, color: C.ink, background: C.white, padding: '2px 22px', borderRadius: 99, border: `3px solid ${C.brown}`, whiteSpace: 'nowrap'}}>{text}</div>
 );

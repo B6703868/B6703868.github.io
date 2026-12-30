@@ -54,7 +54,7 @@ export const S3Reveal: React.FC = () => {
           <Freeze frame={s(4) - 1}><S2Problem /></Freeze>
         </AbsoluteFill>
       )}
-      {f < s(0.45) && <Sticker x={540} y={820} at={3} size={70} rot={-6} bg={C.white}>เดี๋ยวก่อน!</Sticker>}
+      {f < s(0.45) && <Sticker x={540} y={366} at={3} size={66} rot={-4} bg={C.butter}>เดี๋ยวก่อน!</Sticker>}
       {f >= s(0.45) && f < s(1.1) && (
         <svg width={900} height={1400} viewBox="-150 -150 300 470" style={{position: 'absolute', left: pawX - 450, top: 260, rotate: `${70 + swipe * 40}deg`, filter: 'drop-shadow(0 30px 30px rgba(94,58,40,.3))'}}>
           <rect x={-62} y={110} width={124} height={300} rx={60} fill="#F3E6D3" stroke={C.brown} strokeWidth={9} />

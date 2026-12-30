@@ -3,11 +3,11 @@
 ```bash
 npm install
 npm run studio    # พรีวิวและเลื่อนดูทีละเฟรม
-# เสียงพากย์ปิดอยู่ (พากเอง) เปิดด้วย VOICE = true ใน src/content.ts หรือ src/v2/timeline.ts
+# V1 มีเสียง guide (ปิดได้ด้วย --remux → ไฟล์ -novo) · V2 ปิดเสียงพากย์ (เปิดด้วย VOICE = true ใน src/v2/timeline.ts)
 node scripts/render.mjs --remux        # แก้แต่เสียง: ประกบเสียงใหม่กับภาพเดิม (เติม --v2 สำหรับ V2)
-npm run vo        # สร้างเสียงพากย์ guide จากบทใน content.ts (pip install edge-tts)
+npm run vo        # สร้างเสียงพากย์ guide จากบทใน src/voice.json (pip install edge-tts)
 npm run audio     # สร้างเพลง/SFX และหาไฟล์พากย์ใน public/vo
-npm run render    # V1 → out/baanmeow-promo-v1-fixed.mp4 (ต้องมี ffmpeg)
+npm run render    # V1 → out/baanmeow-promo-v1-genz.mp4 (ต้องมี ffmpeg)
 npm run render:v2 # V2 → out/baanmeow-promo-v2.mp4 (บทและสตอรี่บอร์ด: docs/V2.md)
 npm run capture   # แคปหน้าจอใหม่จากเดโม: DEMO_DIR=/path/to/baanmeow-demo npm run capture (ต้องมี playwright)
 ```
@@ -23,7 +23,7 @@ npm run capture   # แคปหน้าจอใหม่จากเดโม
 | ทรานสิชันระหว่างฉาก | `src/Main.tsx` |
 | สติกเกอร์ ซับ ลูกศร กล่อง | `src/components/ui.tsx` |
 | เพลง/เสียง | `scripts/make_audio.py` |
-| เสียงพากย์ guide | แก้ `vo` และ `caps` ใน `src/content.ts` แล้ว `npm run vo && npm run audio && npm run render` |
+| เสียงพากย์ guide | แก้ `src/voice.json` และ `caps` ใน `src/content.ts` แล้ว `npm run vo && npm run audio && npm run render` |
 
 คิวภาพในไฟล์ฉากเป็นวินาทีคงที่ ถ้าเปลี่ยนความยาวฉากใน `content.ts` ต้องตรวจคิวในไฟล์ฉากด้วย (เพลงอ่านความยาวจาก `content.ts` เอง)
 

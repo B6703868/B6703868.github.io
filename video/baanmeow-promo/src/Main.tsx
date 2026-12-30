@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Sequence, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Sequence, getInputProps, staticFile, useCurrentFrame} from 'remotion';
 import {Audio} from '@remotion/media';
 import {C, F} from './theme';
 import {SCENES, SFX, startOf, VOICE} from './content';
@@ -17,7 +17,18 @@ import {S8End} from './scenes/S8End';
 
 export const VIEWS: Record<string, React.FC> = {hook: S1Hook, problem: S2Problem, reveal: S3Reveal, product: S4Product, studio: S5Studio, tracking: S6Tracking, warm: S7Warm, end: S8End};
 
-const vo = (VOICE ? voFiles : {}) as Record<string, string>;
+// ช่วงที่มีคนพูด (วินาทีรวมทั้งคลิป) · รวมช่วงที่เว้นสั้นกว่า 0.7 วิ เพลงจะได้ไม่วูบขึ้นลง
+const SPEECH = voFiles
+  .map((v) => [startOf(v.scene) + v.at, startOf(v.scene) + v.at + v.dur])
+  .sort((a, b) => a[0] - b[0])
+  .reduce<number[][]>((acc, [a, b]) => {
+    const last = acc[acc.length - 1];
+    if (last && a - last[1] < 0.7) last[1] = b;
+    else acc.push([a, b]);
+    return acc;
+  }, []);
+/** 0 = ไม่มีเสียงพูด, 1 = กำลังพูด · หรี่ก่อนพูด 0.25 วิ คืนใน 0.4 วิ */
+const spoken = (sec: number) => Math.max(0, ...SPEECH.map(([a, b]) => Math.min(1 - (a - sec) / 0.25, 1 - (sec - b) / 0.4, 1)));
 
 const T = 18; // ความยาวช่วงเปลี่ยนฉาก (เฟรม)
 
@@ -106,18 +117,8 @@ const NoteWipe: React.FC = () => {
 };
 
 export const Main: React.FC = () => {
-  // 0 = ไม่มีเสียงพูด, 1 = กำลังพูด · ค่อย ๆ หรี่/คืนเพลงภายใน 0.2 วิ
-  const spoken = (sec: number) => {
-    let k = 0;
-    for (const sc of SCENES) {
-      if (!vo[sc.id]) continue;
-      for (const [a, b] of sc.caps) {
-        const gap = Math.max(startOf(sc.id) + a - sec, sec - startOf(sc.id) - b, 0);
-        k = Math.max(k, 1 - gap / 0.2);
-      }
-    }
-    return k;
-  };
+  // remux แบบไม่มีเสียงพูดยังหรี่เพลงตรงจังหวะเดิม เพื่อให้พากเองทับได้เลย
+  const voice = VOICE && !(getInputProps() as {noVoice?: boolean}).noVoice;
   return (
     <AbsoluteFill style={{background: C.cream}}>
       {SCENES.map((sc, i) => {
@@ -134,16 +135,20 @@ export const Main: React.FC = () => {
       <Sequence from={s(startOf('problem')) - 14} durationInFrames={34} name="burst" style={{zIndex: 5}}><Burst /></Sequence>
       <Sequence from={s(startOf('end')) - 20} durationInFrames={48} name="note wipe" style={{zIndex: 5}}><NoteWipe /></Sequence>
 
-      {/* เสียง */}
-      <Audio src={staticFile('audio/music.wav')} volume={(f) => 0.6 - 0.36 * spoken(f / 60)} />
-      {SFX.map(([scene, at, name, vol], i) => (
-        <Sequence key={i} from={s(startOf(scene) + at)} name={`sfx ${name}`} showInTimeline={false}>
-          <Audio src={staticFile(`audio/sfx/${name}.wav`)} volume={vol * (spoken(startOf(scene) + at) > 0.5 ? 0.45 : 0.75)} />
-        </Sequence>
-      ))}
-      {Object.entries(vo).map(([id, file]) => (
-        <Sequence key={id} from={s(startOf(id))} name={`vo ${id}`}>
-          <Audio src={staticFile(file)} />
+      {/* เสียง · เพลง เสียงประกอบ และเสียงแมว หรี่ลงระหว่างพูด (ducking) */}
+      <Audio src={staticFile('audio/music.wav')} volume={(f) => 0.55 - 0.38 * spoken(f / 60)} />
+      {SFX.map(([scene, at, name, vol], i) => {
+        const t = startOf(scene) + at;
+        const duck = name === 'meow' || name === 'purr' ? 0.78 : 0.55;
+        return (
+          <Sequence key={i} from={s(t)} name={`sfx ${name}`} showInTimeline={false}>
+            <Audio src={staticFile(`audio/sfx/${name}.wav`)} volume={(f) => vol * 0.75 * (1 - duck * spoken(t + f / 60))} />
+          </Sequence>
+        );
+      })}
+      {voice && voFiles.map((v) => (
+        <Sequence key={v.id} from={s(startOf(v.scene) + v.at)} name={`vo ${v.id}`}>
+          <Audio src={staticFile(v.file)} />
         </Sequence>
       ))}
     </AbsoluteFill>

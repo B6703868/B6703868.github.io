@@ -1,6 +1,6 @@
 """สังเคราะห์เพลง + เสียงประกอบเองทั้งหมด (ต้นฉบับ ไม่มีลิขสิทธิ์ติด) และเช็กไฟล์เสียงพากย์ใน public/vo
 เพลง 120 BPM, C major, ยาวเท่าคลิป · รัน: npm run audio"""
-import json, os, wave
+import os, wave
 import numpy as np
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 SR = 48000
@@ -113,11 +113,4 @@ x = np.arange(len(song)) / SR
 song *= np.minimum(1, (DUR - x) / 0.35).clip(0, 1) * np.minimum(1, x / 0.01)
 save('music.wav', np.tanh(song * 0.9), 0.8)
 
-# ---------- เสียงพากย์ ----------
-vo = {}
-for sid in ['hook', 'problem', 'reveal', 'product', 'studio', 'tracking', 'warm', 'end']:
-    for ext in ('wav', 'mp3', 'm4a'):
-        if os.path.exists(os.path.join(ROOT, f'public/vo/{sid}.{ext}')):
-            vo[sid] = f'vo/{sid}.{ext}'; break
-json.dump(vo, open(os.path.join(ROOT, 'src/vo.json'), 'w'), indent=1)
-print('audio ok · voice files:', list(vo) or 'none')
+print('audio ok')
