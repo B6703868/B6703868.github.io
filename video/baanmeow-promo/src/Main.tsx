@@ -12,10 +12,13 @@ import {S3Reveal} from './scenes/S3Reveal';
 import {S4Product} from './scenes/S4Product';
 import {S5Studio} from './scenes/S5Studio';
 import {S6Tracking} from './scenes/S6Tracking';
+import {SMoney} from './scenes/SMoney';
+import {SRank} from './scenes/SRank';
+import {SBrand} from './scenes/SBrand';
 import {S7Warm} from './scenes/S7Warm';
 import {S8End} from './scenes/S8End';
 
-export const VIEWS: Record<string, React.FC> = {hook: S1Hook, problem: S2Problem, reveal: S3Reveal, product: S4Product, studio: S5Studio, tracking: S6Tracking, warm: S7Warm, end: S8End};
+export const VIEWS: Record<string, React.FC> = {hook: S1Hook, problem: S2Problem, reveal: S3Reveal, product: S4Product, studio: S5Studio, tracking: S6Tracking, money: SMoney, rank: SRank, brand: SBrand, warm: S7Warm, end: S8End};
 
 // ช่วงที่มีคนพูด (วินาทีรวมทั้งคลิป) · รวมช่วงที่เว้นสั้นกว่า 0.7 วิ เพลงจะได้ไม่วูบขึ้นลง
 const SPEECH = voFiles
@@ -51,6 +54,19 @@ const Enter: React.FC<{kind: string; children: React.ReactNode}> = ({kind, child
       </>
     );
   }
+  // พลิกหน้าสมุด (กระปุก → คลิปทำเงิน): ครึ่งหลังของการพลิก
+  if (kind === 'rank') {
+    const q = tw(f, T / 2, T, 0, 1);
+    return <AbsoluteFill style={{opacity: f < T / 2 ? 0 : 1, transform: `perspective(2400px) rotateY(${(1 - q) * -90}deg)`}}>{children}</AbsoluteFill>;
+  }
+  // หล่นลงมาเหมือนจดหมายเข้าตู้ (คลิปทำเงิน → ตู้จดหมาย)
+  if (kind === 'brand') return <AbsoluteFill style={{translate: `0 ${(p - 1) * 1920}px`, filter: 'drop-shadow(0 24px 30px rgba(94,58,40,.35))'}}>{children}</AbsoluteFill>;
+  // ช่องหัวใจขยายออก (ตู้จดหมาย → ห้องแมว)
+  if (kind === 'warm') {
+    const k = p * 62;
+    const heart = `M 540 ${960 + 30 * k} C ${540 - 55 * k} ${960 - 5 * k}, ${540 - 25 * k} ${960 - 45 * k}, 540 ${960 - 14 * k} C ${540 + 25 * k} ${960 - 45 * k}, ${540 + 55 * k} ${960 - 5 * k}, 540 ${960 + 30 * k} Z`;
+    return <AbsoluteFill style={{clipPath: `path('${heart}')`}}>{children}</AbsoluteFill>;
+  }
   if (kind === 'tracking') return <AbsoluteFill style={{translate: `${(1 - p) * 1080}px 0`, filter: `blur(${Math.sin(p * Math.PI) * 14}px)`}}>{children}</AbsoluteFill>;
   return <AbsoluteFill>{children}</AbsoluteFill>;
 };
@@ -61,6 +77,10 @@ const Exit: React.FC<{kind: string; len: number; children: React.ReactNode}> = (
   if (kind === 'studio') {
     const p = tw(f, len, len + T, 0, 1, EASE.inOut);
     return <AbsoluteFill style={{translate: `${-p * 1080}px 0`, filter: p > 0 && p < 1 ? `blur(${Math.sin(p * Math.PI) * 14}px)` : undefined}}>{children}</AbsoluteFill>;
+  }
+  if (kind === 'money') {
+    const p = tw(f, len, len + T / 2, 0, 1, EASE.in);
+    return <AbsoluteFill style={{opacity: p >= 1 ? 0 : 1, transform: p > 0 ? `perspective(2400px) rotateY(${p * 90}deg)` : undefined}}>{children}</AbsoluteFill>;
   }
   return <AbsoluteFill>{children}</AbsoluteFill>;
 };
@@ -136,10 +156,10 @@ export const Main: React.FC = () => {
       <Sequence from={s(startOf('end')) - 20} durationInFrames={48} name="note wipe" style={{zIndex: 5}}><NoteWipe /></Sequence>
 
       {/* เสียง · เพลง เสียงประกอบ และเสียงแมว หรี่ลงระหว่างพูด (ducking) */}
-      <Audio src={staticFile('audio/music.wav')} volume={(f) => 0.55 - 0.38 * spoken(f / 60)} />
+      <Audio src={staticFile('audio/music.wav')} volume={(f) => 0.55 - 0.42 * spoken(f / 60)} />
       {SFX.map(([scene, at, name, vol], i) => {
         const t = startOf(scene) + at;
-        const duck = name === 'meow' || name === 'purr' ? 0.78 : 0.55;
+        const duck = name === 'meow' || name === 'purr' ? 0.88 : 0.74;
         return (
           <Sequence key={i} from={s(t)} name={`sfx ${name}`} showInTimeline={false}>
             <Audio src={staticFile(`audio/sfx/${name}.wav`)} volume={(f) => vol * 0.75 * (1 - duck * spoken(t + f / 60))} />

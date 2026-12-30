@@ -3,7 +3,7 @@ import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {C} from '../theme';
 import {float, pop, rnd, s, squash, tw, EASE} from '../components/anim';
 import {Captions, Doodle, Kinetic, Paper, Parcel, Sparkle, Sticker} from '../components/ui';
-import {SCENES} from '../content';
+import {sceneOf} from '../content';
 
 type B = {hit: number; x: number; y: number; w: number; r: number; tape: string; above?: number; front: boolean};
 const TAPES = [C.blush, C.mint, C.butter, C.rose];
@@ -90,8 +90,8 @@ const Sweat: React.FC = () => {
 
 export const S1Hook: React.FC = () => {
   const f = useCurrentFrame();
-  const sc = SCENES[0];
-  const zoom = tw(f, s(1.45), s(1.62), 1, 1.04) * tw(f, s(2.7), s(3), 1, 1.12, EASE.in);
+  const sc = sceneOf('hook');
+  const zoom = tw(f, s(1.45), s(1.62), 1, 1.04) * tw(f, s(2.45), s(2.7), 1, 1.12, EASE.in);
   const shake = [0.05, 0.22, 0.5, 0.68, 0.86].reduce((a, h) => (f >= s(h) && f < s(h) + 10 ? a + Math.sin(f * 2.3) * (s(h) + 10 - f) * 1.0 : a), 0);
   return (
     <AbsoluteFill>

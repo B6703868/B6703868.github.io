@@ -3,13 +3,13 @@ import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {C, F} from '../theme';
 import {float, pop, rnd, s, tw, EASE} from '../components/anim';
 import {Captions, Heart, Kinetic, Paper, PawStamp, Sparkle, Sticker} from '../components/ui';
-import {SCENES} from '../content';
+import {sceneOf} from '../content';
 import {Room} from './S3Reveal';
 import {PetScene} from '../components/PetScene';
 
 export const S7Warm: React.FC = () => {
   const f = useCurrentFrame();
-  const sc = SCENES[6];
+  const sc = sceneOf('warm');
   // ถอยกล้องจากมุมใกล้ ออกมาเห็นบ้านทั้งหลัง
   const z = tw(f, 0, s(2.6), 1.9, 1, EASE.inOut);
   const walkFrom = s(0.45), arrive = s(1.7);

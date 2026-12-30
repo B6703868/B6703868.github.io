@@ -6,12 +6,14 @@ import {execFileSync} from 'child_process';
 
 const browserExecutable = process.env.CHROME_PATH || null;
 const v2 = process.argv.includes('--v2');
-const out = v2 ? 'out/baanmeow-promo-v2.mp4' : 'out/baanmeow-promo-v1-genz.mp4';
+const out = v2 ? 'out/baanmeow-promo-v2.mp4' : 'out/baanmeow-promo-v1-enhanced.mp4';
 // --remux: เรนเดอร์เฉพาะเสียงใหม่แล้วประกบกับภาพเดิม (ใช้เมื่อแก้แต่เสียง) → <ชื่อเดิม>-novo.mp4
-const remux = process.argv.includes('--remux');
-const AF = 'volume=-1.5dB,alimiter=limit=0.8:level=false';
+const reaudio = process.argv.includes('--reaudio'); // เหมือน --remux แต่มีเสียงพูด และแทนเสียงในไฟล์หลัก
+const remux = reaudio || process.argv.includes('--remux');
+// V1 ดันเสียงขึ้นให้ดังพอสำหรับมือถือ (ราว -15 LUFS) · V2 คงค่าเดิม
+const AF = `volume=${v2 ? -1.5 : 3}dB,alimiter=limit=${v2 ? 0.8 : 0.7}:level=false`;
 // --remux ใช้กับ V1: เสียงชุดใหม่แบบไม่มีเสียงพูด
-const inputProps = remux ? {noVoice: true} : {};
+const inputProps = remux && !reaudio ? {noVoice: true} : {};
 const serveUrl = await bundle({entryPoint: 'src/index.ts'});
 const composition = await selectComposition({serveUrl, id: v2 ? 'BaanMeowPromoV2' : 'BaanMeowPromo', browserExecutable, inputProps});
 fs.mkdirSync('out/stills', {recursive: true});
@@ -19,14 +21,15 @@ const stills = process.argv.find((a) => a.startsWith('--stills'));
 if (remux) {
   const wav = v2 ? 'out/.audio-v2.wav' : 'out/.audio-v1.wav';
   await renderMedia({serveUrl, composition, browserExecutable, inputProps, codec: 'wav', outputLocation: wav, concurrency: 2});
-  const dest = out.replace('.mp4', '-novo.mp4');
+  const dest = reaudio ? 'out/.reaudio.mp4' : out.replace('.mp4', '-novo.mp4');
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', out, '-i', wav, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-af', AF, '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-shortest', '-movflags', '+faststart', dest]);
   fs.rmSync(wav);
-  console.log('done → ' + dest);
+  if (reaudio) fs.renameSync(dest, out);
+  console.log('done → ' + (reaudio ? out : dest));
 } else if (stills) {
   const dir = v2 ? 'out/stills-v2' : 'out/stills';
   fs.mkdirSync(dir, {recursive: true});
-  const list = stills.includes('=') ? stills.split('=')[1].split(',').map(Number) : [0, 2.5, 5, 6.8, 7.7, 9.6, 11, 12.3, 14, 16, 18.3, 19.4, 21.8, 23, 24.5, 27.5, 29.5, 31, 33.8, 34.98];
+  const list = stills.includes('=') ? stills.split('=')[1].split(',').map(Number) : [0, 2.5, 4.5, 7.2, 9, 10.6, 13.5, 16.6, 19.6, 23, 25.8, 29.9, 33, 36, 39.4, 41.9, 46.6, 50.5, 54, 58.8];
   for (const sec of list) {
     await renderStill({serveUrl, composition, browserExecutable, frame: Math.min(composition.durationInFrames - 1, Math.round(sec * 60)), output: `${dir}/t${sec.toFixed(2).padStart(5, '0')}.jpg`, imageFormat: 'jpeg', scale: 0.4});
   }

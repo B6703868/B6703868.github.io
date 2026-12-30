@@ -3,7 +3,7 @@ import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {C, F} from '../theme';
 import {float, pop, s, tw, EASE} from '../components/anim';
 import {CARD, Captions, DemoTag, Doodle, Paper, Pic, Screen, SectionHead, Sparkle, Spot, Sticker, Tap, cam, circlePath, toStage, SW, type Key} from '../components/ui';
-import {LABELS, SCENES} from '../content';
+import {LABELS, sceneOf} from '../content';
 
 // กดติ๊กตอนพูด “กดเช็กเอา” → ซูมเข้าผลลัพธ์ แล้วค้างราว 1.5 วินาที
 const KEYS: Key[] = [{t: 0, x: 585, y: 865, z: 1}, {t: 0.5, x: 585, y: 865, z: 1}, {t: 1.3, x: 585, y: 1743, z: 1.1}, {t: 2.5, x: 585, y: 1743, z: 1.1}, {t: 3.15, x: 585, y: 1730, z: 1.12}, {t: 4.0, x: 585, y: 1730, z: 1.12}, {t: 4.5, x: 553, y: 690, z: 1.25}, {t: 6, x: 553, y: 690, z: 1.28}];
@@ -23,7 +23,7 @@ const CARD2: [number, number, number, number] = [78, 1968, 1014, 300];
 
 export const S5Studio: React.FC = () => {
   const f = useCurrentFrame();
-  const sc = SCENES[4];
+  const sc = sceneOf('studio');
   const view = cam(f, KEYS);
   const enter = pop(f, 4, 14, 110);
   const check = toStage(view, 981, 1530);
@@ -63,16 +63,16 @@ export const S5Studio: React.FC = () => {
       <Doodle d={circlePath(check.x, check.y, 82 * check.k, 82 * check.k)} at={s(3.2)} out={s(SWAP)} width={11} />
       <Tap x={check.x + 14} y={check.y + 10} at={s(TAP)} />
       {f >= s(TAP) && f < s(4.2) && [0, 1, 2, 3, 4, 5].map((i) => <Sparkle key={i} x={check.x + Math.cos(i) * 130} y={check.y + Math.sin(i) * 130} size={70} at={s(TAP) + i * 2} seed={i} />)}
-      {f >= s(TAP) && <Sticker x={735} y={925} at={s(TAP + 0.05)} out={s(4.3)} size={52} rot={-6} bg={C.mint}>{LABELS.studioSteps[3]}</Sticker>}
+      {f >= s(TAP) && <Sticker x={540} y={1306} at={s(TAP + 0.08)} out={s(4.3)} size={46} rot={-4} bg={C.mint}>{LABELS.studioSteps[3]}</Sticker>}
       {/* ผลลัพธ์จริงหลังกดติ๊ก: งานรอตัดเพิ่มจาก 1 เป็น 2 */}
       <Spot view={view} r={[268, 606, 200, 80]} from={s(4.45)} />
       {f >= s(4.5) && (
-        <Sticker x={540} y={1322} at={s(4.5)} size={48} rot={-3} bg={C.blush}>
-          ✂️ รอตัด 1 → <span style={{display: 'inline-block', font: `700 72px/1 ${F.cute}`, scale: String(two), transformOrigin: '50% 80%'}}>2</span>
+        <Sticker x={540} y={1306} at={s(4.5)} size={42} rot={-3} bg={C.blush}>
+          ✂️ รอตัด 1 → <span style={{display: 'inline-block', font: `700 60px/1 ${F.cute}`, scale: String(two), transformOrigin: '50% 80%'}}>2</span>
         </Sticker>
       )}
       {/* แถบขั้นตอน (อยู่ใต้การ์ด ไม่บังข้อมูล) */}
-      <div style={{position: 'absolute', left: 540, top: 1310, translate: '-50% 0', display: 'flex', gap: 22, alignItems: 'center', opacity: tw(f, s(4.3), s(4.48), 1, 0)}}>
+      <div style={{position: 'absolute', left: 540, top: 1310, translate: '-50% 0', display: 'flex', gap: 22, alignItems: 'center', opacity: tw(f, s(TAP), s(TAP + 0.1), 1, 0)}}>
         {LABELS.studioSteps.slice(0, 3).map((t, i) => {
           const p = pop(f, s([0.25, 0.45, 1.36][i]), 9, 200);
           const on = active === i;

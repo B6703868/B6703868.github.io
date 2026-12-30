@@ -61,15 +61,17 @@ sfx['meow'] = meow()
 x = t(1.6); sfx['purr'] = noise(1.6, 40, 420) * (0.5 + 0.5 * np.sin(2 * np.pi * 25 * x)) ** 2 * np.minimum(1, x / .3) * np.minimum(1, (1.6 - x) / .4)
 sfx['stamp'] = mix(0.16, (0, sweep(210, 80, 0.12, 30), 1), (0, noise(0.05, 300, 2500) * env(int(.05 * SR), .001, 70), .5))
 sfx['rain'] = mix(4.0, (0, noise(4.0, 900, 6000), .25), *[(rng.random() * 3.9, noise(0.02, 2000, 9000) * env(int(.02 * SR), .001, 180), .2 + rng.random() * .5) for _ in range(260)])  # ตัวเลือก ยังไม่ได้วางในคลิป
+sfx['coin'] = mix(0.45, (0, tone(2637, .18, 22, (1, .5, .25)), .8), (0.06, tone(3951, .35, 11, (1, .3)), 1))
 for k, v in sfx.items():
     save(f'sfx/{k}.wav', v, 0.8)
 
 # ---------- เพลง ----------
 import re
-_secs = {k: float(v) for k, v in re.findall(r"id: '(\w+)', seconds: (\d+)", open(os.path.join(ROOT, 'src/content.ts'), encoding='utf-8').read())}
+_secs = {k: float(v) for k, v in re.findall(r"id: '(\w+)', seconds: ([\d.]+)", open(os.path.join(ROOT, 'src/content.ts'), encoding='utf-8').read())}
 _ids = list(_secs)
 DUR = sum(_secs.values())
 WARM_AT = sum(_secs[i] for i in _ids[:_ids.index('warm')])
+REVEAL_AT = sum(_secs[i] for i in _ids[:_ids.index('reveal')])
 BEAT = 0.5
 N = lambda m: 440 * 2 ** ((m - 69) / 12)
 song = np.zeros(int(DUR * SR))
@@ -89,7 +91,7 @@ for bar in range(BARS):
     # Hook = เบาและกระชับ, ช่วง Reveal เว้นเงียบ, ช่วงอบอุ่น = นุ่มลง
     for b in range(4):
         at = s0 + b * BEAT
-        if 7.0 <= at < 7.9: continue  # จังหวะเงียบก่อนอุ้งเท้าปัด
+        if REVEAL_AT <= at < REVEAL_AT + 0.9: continue  # จังหวะเงียบก่อนอุ้งเท้าปัด
         if not warm:
             if b in (0, 2): put(at, kick, .9)
             if b in (1, 3) and bar >= 1: put(at, snare, .34)
@@ -106,7 +108,7 @@ for bar in range(BARS):
             put(s0, tone(N(n), 2.1, 1.2, (1, .3, .08), a=.08), .13)
     for i, m in enumerate(melody[bar % 4]):
         at = s0 + i * BEAT / 2 + (0.035 if i % 2 else 0)
-        if m and bar >= 2 and not (7.0 <= at < 7.9) and not drop:
+        if m and bar >= 2 and not (REVEAL_AT <= at < REVEAL_AT + 0.9) and not drop:
             put(at, tone(N(m), 0.42, 7.5 if not warm else 4, (1, .12, 0, .22)), .24 if not warm else .2)
 # จบเพลงด้วยคอร์ด แล้วเฟดให้ต่อกับต้นคลิปตอนลูป
 x = np.arange(len(song)) / SR

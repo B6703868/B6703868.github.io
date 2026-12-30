@@ -3,7 +3,7 @@ import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {C, F} from '../theme';
 import {float, pop, s, tw, EASE} from '../components/anim';
 import {Captions, Doodle, Kinetic, Paper, Parcel, Sticker, Tape, circlePath} from '../components/ui';
-import {LABELS, SCENES} from '../content';
+import {LABELS, sceneOf} from '../content';
 
 const Fly: React.FC<{at: number; from: [number, number]; to: [number, number]; rot: number; children: React.ReactNode}> = ({at, from, to, rot, children}) => {
   const f = useCurrentFrame();
@@ -23,7 +23,7 @@ const Note: React.FC<{text: string; bg: string; w?: number}> = ({text, bg, w = 3
 
 export const S2Problem: React.FC = () => {
   const f = useCurrentFrame();
-  const sc = SCENES[1];
+  const sc = sceneOf('problem');
   // ตัดเร็วขึ้นเรื่อย ๆ: กล้องกระโดดเป็นจังหวะถี่ขึ้น
   const cuts = [1.3, 2.5, 2.9, 3.25, 3.5, 3.72];
   const n = cuts.filter((c) => f >= s(c)).length;

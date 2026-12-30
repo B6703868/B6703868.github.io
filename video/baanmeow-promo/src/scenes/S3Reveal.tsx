@@ -3,7 +3,7 @@ import {AbsoluteFill, Freeze, Img, staticFile, useCurrentFrame} from 'remotion';
 import {C, F} from '../theme';
 import {float, pop, rnd, s, squash, tw, EASE} from '../components/anim';
 import {Captions, Kinetic, Paper, PawShape, Sparkle, Sticker} from '../components/ui';
-import {SCENES} from '../content';
+import {sceneOf} from '../content';
 import {S2Problem} from './S2Problem';
 
 /** ห้องจริง (ฟุตเทจจากเดโม พื้นหลังโปร่ง) */
@@ -15,7 +15,7 @@ const ROOM = {x: 20, y: 440, k: 1040 / 1560};
 
 export const S3Reveal: React.FC = () => {
   const f = useCurrentFrame();
-  const sc = SCENES[2];
+  const sc = sceneOf('reveal');
   const swipe = tw(f, s(0.45), s(0.95), 0, 1, EASE.inOut);
   const pawX = -500 + swipe * 2200;
   // ชิ้นส่วนบ้าน (layer จริงของเดโม) หล่นมาประกอบกัน

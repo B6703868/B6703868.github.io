@@ -214,9 +214,9 @@ export const Spot: React.FC<{view: {x: number; y: number; z: number}; r: [number
 };
 
 /** ปลายนิ้วแตะ */
-export const Tap: React.FC<{x: number; y: number; at: number}> = ({x, y, at}) => {
+export const Tap: React.FC<{x: number; y: number; at: number; until?: number}> = ({x, y, at, until}) => {
   const f = useCurrentFrame();
-  if (f < at - 24 || f > at + 34) return null;
+  if (f < at - 24 || f > at + 34 || (until !== undefined && f >= until)) return null; // until = หน้าจอเปลี่ยนแล้ว
   const k = tw(f, at - 24, at - 2, 0, 1);
   const press = f >= at - 2 && f < at + 7 ? 0.82 : 1;
   const ring = tw(f, at, at + 24, 0, 1);
@@ -230,6 +230,6 @@ export const Tap: React.FC<{x: number; y: number; at: number}> = ({x, y, at}) =>
   );
 };
 
-export const DemoTag: React.FC<{text: string}> = ({text}) => (
-  <div style={{position: 'absolute', left: 540, top: 1244, translate: '-50% 0', font: `600 26px/1.6 ${F.text}`, color: C.ink, background: C.white, padding: '2px 22px', borderRadius: 99, border: `3px solid ${C.brown}`, whiteSpace: 'nowrap'}}>{text}</div>
+export const DemoTag: React.FC<{text: string; top?: number}> = ({text, top = 1244}) => (
+  <div style={{position: 'absolute', left: 540, top,translate: '-50% 0', font: `600 26px/1.6 ${F.text}`, color: C.ink, background: C.white, padding: '2px 22px', borderRadius: 99, border: `3px solid ${C.brown}`, whiteSpace: 'nowrap'}}>{text}</div>
 );

@@ -3,7 +3,7 @@ import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
 import {C} from '../theme';
 import {float, pop, s, tw} from '../components/anim';
 import {CARD, Captions, DemoTag, Doodle, Paper, Pic, Screen, SectionHead, Sparkle, Spot, Sticker, cam, circlePath, toStage, type Key} from '../components/ui';
-import {LABELS, SCENES} from '../content';
+import {LABELS, sceneOf} from '../content';
 import counts from '../counts.json';
 import {Room} from './S3Reveal';
 
@@ -21,7 +21,7 @@ const Count: React.FC<{name: keyof typeof counts.rects; from: number; to: number
 
 export const S6Tracking: React.FC = () => {
   const f = useCurrentFrame();
-  const sc = SCENES[5];
+  const sc = sceneOf('tracking');
   const view = cam(f, KEYS);
   const enter = pop(f, 0, 15, 120);
   const views = toStage(view, 218, 767), growth = toStage(view, 722, 1014), u0 = toStage(view, 182, 1506), u1 = toStage(view, 284, 1503);

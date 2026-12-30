@@ -3,7 +3,7 @@ import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {C} from '../theme';
 import {float, pop, s, squash, tw, EASE} from '../components/anim';
 import {CARD, Captions, DemoTag, Doodle, Paper, PawStamp, Pic, Screen, SectionHead, Spot, Sticker, Tap, Tape, cam, circlePath, toStage, type Key} from '../components/ui';
-import {LABELS, SCENES} from '../content';
+import {LABELS, sceneOf} from '../content';
 
 // กล้องต่อเนื่องเส้นเดียว (ไม่กระโดด) อุ้งเท้าจึงอยู่บนปุ่มจริงตลอด
 // กดกรอง → รอให้อุ้งเท้าจางก่อน แล้วซูมเข้าการ์ดผลลัพธ์ ค้างถึงจบฉาก
@@ -30,7 +30,7 @@ const OpenBox: React.FC<{w: number; open: number}> = ({w, open}) => {
 
 export const S4Product: React.FC = () => {
   const f = useCurrentFrame();
-  const sc = SCENES[3];
+  const sc = sceneOf('product');
   const view = cam(f, KEYS);
   // กล่องหมุนเข้ากล้อง → ฝาเปิด → หน้าตู้ของโตออกมาจากในกล่อง
   const hit = s(0.55);
