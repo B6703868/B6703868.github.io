@@ -35,19 +35,19 @@ export const SCENES: SceneDef[] = [
     caps: [[0.45, 1.27, 'เราเลยสร้าง'], [1.27, 2.95, 'ผู้จัดการส่วนตัวขึ้นมาเอง!']],
   },
   {
-    id: 'product', seconds: 5,
+    id: 'product', seconds: 6,
     head: ['ตู้ของ', 'ของมาถึง เก็บเข้าตู้'], kicker: 'unbox → organize',
     vo: 'ของชิ้นไหนมาถึงแล้ว ก็เก็บเข้าตู้ไว้เลย',
     caps: [[0.3, 1.5, 'ของชิ้นไหน'], [1.5, 2.6, 'มาถึงแล้ว'], [2.8, 4.4, 'ก็เก็บเข้าตู้ไว้เลย']],
   },
   {
-    id: 'studio', seconds: 5,
+    id: 'studio', seconds: 6,
     head: ['สตูดิโอ', 'เช็กได้ว่าถึงไหนแล้ว'], kicker: 'script · shoot · edit',
     vo: 'เขียนสคริปต์ ถ่ายคลิป ตัดต่อ เช็กได้หมดว่าถึงไหนแล้ว',
     caps: [[0.2, 1.1, 'เขียนสคริปต์'], [1.1, 1.9, 'ถ่ายคลิป'], [1.9, 2.7, 'ตัดต่อ'], [2.8, 4.6, 'เช็กได้หมดว่าถึงไหนแล้ว']],
   },
   {
-    id: 'tracking', seconds: 5,
+    id: 'tracking', seconds: 6,
     head: ['หน้าต่างโชว์', 'ตามดูผลงานตัวเอง'], kicker: 'show window',
     vo: 'ลงคลิปแล้วก็ตามดูผลงานของตัวเองได้อีก',
     caps: [[0.3, 1.4, 'ลงคลิปแล้ว'], [1.5, 2.8, 'ก็ตามดูผลงาน'], [2.8, 4.4, 'ของตัวเองได้อีก']],
@@ -59,7 +59,7 @@ export const SCENES: SceneDef[] = [
     caps: [[0.3, 1.3, 'ที่สำคัญ'], [1.4, 3.0, 'มีแมวอยู่เป็นเพื่อน'], [3.0, 4.5, 'ตอนทำงานด้วย!']],
   },
   {
-    id: 'end', seconds: 5,
+    id: 'end', seconds: 6,
     head: ['บ้านเหมียว', 'ทำงานไป เลี้ยงแมวไป'], kicker: 'Baan Meow',
     vo: 'นี่แหละ บ้านเหมียว ผู้จัดการส่วนตัวของเหล่าทาสแมว',
     caps: [[0.3, 1.5, 'นี่แหละ บ้านเหมียว'], [1.6, 2.8, 'ผู้จัดการส่วนตัว'], [2.8, 4.2, 'ของเหล่าทาสแมว']],
@@ -80,22 +80,22 @@ export const LABELS = {
 
 // เสียงประกอบ: [ฉาก, วินาทีในฉาก, ชื่อไฟล์ใน public/audio/sfx, ความดัง]
 export const SFX: [string, number, string, number][] = [
-  ['hook', 0.0, 'box', 0.9], ['hook', 0.25, 'box', 0.7], ['hook', 0.5, 'box', 0.8], ['hook', 0.7, 'box', 0.6],
-  ['hook', 0.85, 'box', 0.6], ['hook', 1.0, 'boing', 0.6], ['hook', 1.5, 'pop', 0.9], ['hook', 2.05, 'meow', 0.8],
+  ['hook', 0.05, 'box', 0.9], ['hook', 0.22, 'box', 0.7], ['hook', 0.5, 'box', 0.8], ['hook', 0.68, 'box', 0.6],
+  ['hook', 0.86, 'boing', 0.8], ['hook', 1.0, 'box', 0.6], ['hook', 1.28, 'box', 0.5], ['hook', 1.5, 'pop', 0.9], ['hook', 2.05, 'meow', 0.8],
   ['problem', 0.0, 'whoosh', 0.7], ['problem', 0.15, 'paper', 0.8], ['problem', 0.6, 'paper', 0.7], ['problem', 1.3, 'flip', 0.8],
   ['problem', 1.9, 'crumple', 0.6], ['problem', 2.5, 'pop', 0.7], ['problem', 2.8, 'pop', 0.7], ['problem', 3.05, 'pop', 0.7],
   ['problem', 3.3, 'pop', 0.7], ['problem', 3.5, 'pop', 0.8], ['problem', 3.7, 'pop', 0.8],
   ['reveal', 0.45, 'whoosh', 1], ['reveal', 0.8, 'box', 0.4], ['reveal', 1.0, 'pop', 0.5], ['reveal', 1.2, 'pop', 0.5],
   ['reveal', 1.4, 'pop', 0.5], ['reveal', 1.75, 'chime', 1], ['reveal', 2.1, 'sparkle', 0.8],
-  ['product', 0.1, 'whoosh', 0.7], ['product', 0.55, 'box', 0.9], ['product', 1.0, 'crumple', 0.6], ['product', 1.25, 'pop', 0.8],
-  ['product', 2.4, 'click', 1], ['product', 2.4, 'stamp', 0.8], ['product', 2.5, 'flip', 0.7], ['product', 3.3, 'pencil', 0.8], ['product', 4.0, 'notify', 0.8],
-  ['studio', 0.0, 'flip', 1], ['studio', 0.35, 'type', 0.9], ['studio', 1.1, 'shutter', 0.9], ['studio', 1.9, 'click', 1],
-  ['studio', 2.0, 'paper', 0.6], ['studio', 3.2, 'click', 1], ['studio', 3.2, 'stamp', 0.9], ['studio', 3.35, 'notify', 0.9], ['studio', 3.8, 'pencil', 0.7],
-  ['tracking', 0.0, 'whoosh', 1], ['tracking', 1.0, 'pop', 0.6], ['tracking', 1.6, 'pencil', 0.8], ['tracking', 2.5, 'sparkle', 0.8],
-  ['tracking', 3.4, 'flip', 0.6], ['tracking', 3.55, 'pop', 0.6], ['tracking', 3.7, 'pop', 0.6],
-  ['warm', 0.0, 'paper', 0.9], ['warm', 0.5, 'stamp', 0.7], ['warm', 0.95, 'stamp', 0.7], ['warm', 1.4, 'stamp', 0.7], ['warm', 1.5, 'meow', 0.8], ['warm', 2.4, 'purr', 0.9], ['warm', 3.1, 'sparkle', 0.5], ['warm', 3.6, 'pop', 0.4],
-  ['end', 0.0, 'flip', 1], ['end', 0.5, 'chime', 0.9], ['end', 1.2, 'pop', 0.7], ['end', 3.0, 'meow', 0.7],
-  ['end', 2.9, 'type', 0.7], ['end', 3.8, 'click', 0.8], ['end', 4.45, 'whoosh', 0.8],
+  ['product', 0.1, 'whoosh', 0.7], ['product', 0.55, 'box', 0.9], ['product', 0.95, 'crumple', 0.6], ['product', 1.2, 'pop', 0.8],
+  ['product', 3.0, 'click', 1], ['product', 3.02, 'stamp', 0.8], ['product', 3.05, 'flip', 0.7], ['product', 4.25, 'pencil', 0.8], ['product', 4.3, 'notify', 0.8],
+  ['studio', 0.0, 'flip', 1], ['studio', 0.35, 'type', 0.9], ['studio', 1.1, 'shutter', 0.9], ['studio', 1.45, 'paper', 0.6], ['studio', 1.9, 'click', 1],
+  ['studio', 3.35, 'click', 1], ['studio', 3.37, 'stamp', 0.9], ['studio', 3.55, 'whoosh', 0.7], ['studio', 4.4, 'notify', 0.9], ['studio', 4.55, 'pop', 0.7],
+  ['tracking', 0.0, 'whoosh', 1], ['tracking', 1.45, 'pop', 0.6], ['tracking', 1.6, 'pencil', 0.8], ['tracking', 2.55, 'pop', 0.6], ['tracking', 2.75, 'sparkle', 0.8],
+  ['tracking', 3.6, 'flip', 0.6], ['tracking', 4.35, 'pop', 0.6], ['tracking', 4.45, 'chime', 0.6],
+  ['warm', 0.0, 'paper', 0.9], ['warm', 0.55, 'stamp', 0.5], ['warm', 0.85, 'stamp', 0.5], ['warm', 1.15, 'stamp', 0.5], ['warm', 1.7, 'meow', 0.8], ['warm', 2.2, 'purr', 0.9], ['warm', 3.6, 'purr', 0.7], ['warm', 3.1, 'sparkle', 0.5],
+  ['end', 0.0, 'flip', 1], ['end', 0.5, 'chime', 0.9], ['end', 1.2, 'pop', 0.7], ['end', 2.2, 'meow', 0.7],
+  ['end', 1.8, 'type', 0.7], ['end', 2.75, 'click', 0.8], ['end', 5.45, 'whoosh', 0.8],
 ];
 
 export const startOf = (id: string) => {

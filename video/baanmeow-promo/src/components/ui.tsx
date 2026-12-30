@@ -177,7 +177,7 @@ export const cam = (f: number, keys: Key[]) => {
   return k;
 };
 export const SW = 1170, SH = 2532; // ขนาดภาพหน้าจอที่แคป
-export const CARD = {left: 110, top: 455, w: 860, h: 935};
+export const CARD = {left: 110, top: 455, w: 860, h: 830}; // เว้นแถวใต้การ์ดไว้วางป้ายขั้นตอน
 /** แปลงพิกัดในภาพหน้าจอ → พิกัดบนวิดีโอ ตามกล้องปัจจุบัน */
 export const toStage = (c: {x: number; y: number; z: number}, x: number, y: number) => {
   const k = (CARD.w / SW) * c.z;
@@ -193,6 +193,22 @@ export const Screen: React.FC<{src: string; view: {x: number; y: number; z: numb
       <Img src={staticFile(src)} style={img} />
       {over && over.opacity > 0 && <Img src={staticFile(over.src)} style={{...img, opacity: over.opacity}} />}
     </div>
+  );
+};
+
+/** หรี่การ์ดทั้งใบ เว้นกรอบที่อยากให้ดู (r = x,y,w,h ในพิกัดภาพหน้าจอ ตามกล้อง) */
+export const Spot: React.FC<{view: {x: number; y: number; z: number}; r: [number, number, number, number]; from: number; to?: number}> = ({view, r, from, to}) => {
+  const f = useCurrentFrame();
+  const o = tw(f, from, from + 14, 0, 1) * (to === undefined ? 1 : tw(f, to - 10, to, 1, 0));
+  if (!o) return null;
+  const a = toStage(view, r[0], r[1]);
+  const w = r[2] * a.k, h = r[3] * a.k;
+  return (
+    <svg width={1080} height={1920} style={{position: 'absolute', left: 0, top: 0, opacity: o}}>
+      <defs><mask id={`spot-${r[0]}-${r[1]}`}><rect width={1080} height={1920} fill="white" /><rect x={a.x} y={a.y} width={w} height={h} rx={28} fill="black" /></mask></defs>
+      <rect x={CARD.left} y={CARD.top} width={CARD.w} height={CARD.h} rx={44} fill="rgba(62,38,28,.46)" mask={`url(#spot-${r[0]}-${r[1]})`} />
+      <rect x={a.x} y={a.y} width={w} height={h} rx={28} fill="none" stroke={C.accent} strokeWidth={8} />
+    </svg>
   );
 };
 

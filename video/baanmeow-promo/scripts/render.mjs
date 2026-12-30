@@ -5,14 +5,18 @@ import fs from 'fs';
 import {execFileSync} from 'child_process';
 
 const browserExecutable = process.env.CHROME_PATH || null;
+const v2 = process.argv.includes('--v2');
+const out = v2 ? 'out/baanmeow-promo-v2.mp4' : 'out/baanmeow-promo-v1-fixed.mp4';
 const serveUrl = await bundle({entryPoint: 'src/index.ts'});
-const composition = await selectComposition({serveUrl, id: 'BaanMeowPromo', browserExecutable});
+const composition = await selectComposition({serveUrl, id: v2 ? 'BaanMeowPromoV2' : 'BaanMeowPromo', browserExecutable});
 fs.mkdirSync('out/stills', {recursive: true});
 const stills = process.argv.find((a) => a.startsWith('--stills'));
 if (stills) {
+  const dir = v2 ? 'out/stills-v2' : 'out/stills';
+  fs.mkdirSync(dir, {recursive: true});
   const list = stills.includes('=') ? stills.split('=')[1].split(',').map(Number) : [0, 2.5, 5, 6.8, 7.7, 9.6, 11, 12.3, 14, 16, 18.3, 19.4, 21.8, 23, 24.5, 27.5, 29.5, 31, 33.8, 34.98];
   for (const sec of list) {
-    await renderStill({serveUrl, composition, browserExecutable, frame: Math.min(composition.durationInFrames - 1, Math.round(sec * 60)), output: `out/stills/t${sec.toFixed(2).padStart(5, '0')}.jpg`, imageFormat: 'jpeg', scale: 0.4});
+    await renderStill({serveUrl, composition, browserExecutable, frame: Math.min(composition.durationInFrames - 1, Math.round(sec * 60)), output: `${dir}/t${sec.toFixed(2).padStart(5, '0')}.jpg`, imageFormat: 'jpeg', scale: 0.4});
   }
 } else {
   let last = 0;
@@ -23,7 +27,7 @@ if (stills) {
   });
   // แปลงช่วงสีเป็น TV range / BT.709 ให้สีตรงบนมือถือและ TikTok (ต้องมี ffmpeg ในเครื่อง)
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', 'out/.raw.mp4', '-vf', 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p',
-    '-c:v', 'libx264', '-crf', '18', '-preset', 'slow', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-af', 'volume=-1.5dB,alimiter=limit=0.8:level=false', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', 'out/baanmeow-promo.mp4']);
+    '-c:v', 'libx264', '-crf', '18', '-preset', 'slow', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-af', 'volume=-1.5dB,alimiter=limit=0.8:level=false', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', out]);
   fs.rmSync('out/.raw.mp4');
-  console.log('done → out/baanmeow-promo.mp4');
+  console.log('done → ' + out);
 }

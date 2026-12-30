@@ -6,6 +6,10 @@
     "capture": "node scripts/capture.cjs",
     "audio": "python3 scripts/make_audio.py",
     "vo": "python3 scripts/make_guide_vo.py",
+    "capture:v2": "node scripts/v2/capture.cjs",
+    "vo:v2": "python3 scripts/v2/vo.py",
+    "audio:v2": "python3 scripts/v2/audio.py",
+    "render:v2": "node scripts/render.mjs --v2",
     "render": "node scripts/render.mjs"
   },
   "dependencies": {

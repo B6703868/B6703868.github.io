@@ -5,7 +5,8 @@ npm install
 npm run studio    # พรีวิวและเลื่อนดูทีละเฟรม
 npm run vo        # สร้างเสียงพากย์ guide จากบทใน content.ts (pip install edge-tts)
 npm run audio     # สร้างเพลง/SFX และหาไฟล์พากย์ใน public/vo
-npm run render    # → out/baanmeow-promo.mp4 (ต้องมี ffmpeg)
+npm run render    # V1 → out/baanmeow-promo-v1-fixed.mp4 (ต้องมี ffmpeg)
+npm run render:v2 # V2 → out/baanmeow-promo-v2.mp4 (บทและสตอรี่บอร์ด: docs/V2.md)
 npm run capture   # แคปหน้าจอใหม่จากเดโม: DEMO_DIR=/path/to/baanmeow-demo npm run capture (ต้องมี playwright)
 ```
 ถ้าใช้ Chrome ที่ติดตั้งไว้เอง: `CHROME_PATH=/path/to/chrome-headless-shell npm run render`
@@ -22,7 +23,12 @@ npm run capture   # แคปหน้าจอใหม่จากเดโม
 | เพลง/เสียง | `scripts/make_audio.py` |
 | เสียงพากย์ guide | แก้ `vo` และ `caps` ใน `src/content.ts` แล้ว `npm run vo && npm run audio && npm run render` |
 
-คิวภาพส่วนใหญ่ในไฟล์ฉากเป็นวินาทีคงที่ และเพลงยาว 35 วิ (`DUR` ใน `make_audio.py`) ถ้าเปลี่ยนความยาวฉาก ต้องตรวจสองที่นี้ด้วย
+คิวภาพในไฟล์ฉากเป็นวินาทีคงที่ ถ้าเปลี่ยนความยาวฉากใน `content.ts` ต้องตรวจคิวในไฟล์ฉากด้วย (เพลงอ่านความยาวจาก `content.ts` เอง)
+
+## สคริปต์เตรียมภาพ
+
+- `python3 scripts/make_pet.py` สร้างเฟรมท่าลูบหัวแมว (`public/pet`, `src/pet.json`) จากสไปรต์เดิม
+- `python3 scripts/make_screens.py` จัดแนวภาพหน้าจอหลังกดปุ่มให้ตรงกับก่อนกด
 
 - `public/img` ตัวละคร/ของในบ้าน คัดจาก `baanmeow-demo` (ไม่ดัดแปลง)
 - `public/screens` `public/footage` แคปจากเดโมจริง (ข้อมูลตัวอย่าง)

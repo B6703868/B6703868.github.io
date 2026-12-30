@@ -11,6 +11,8 @@ export const Room: React.FC<{w: number; x: number; y: number; frame: number; sty
   <Img src={staticFile(`footage/room_${String(Math.floor(frame / 4) % 60).padStart(2, '0')}.webp`)} style={{position: 'absolute', left: x - w / 2, top: y, width: w, ...style}} />
 );
 
+const ROOM = {x: 20, y: 440, k: 1040 / 1560};
+
 export const S3Reveal: React.FC = () => {
   const f = useCurrentFrame();
   const sc = SCENES[2];
@@ -18,29 +20,33 @@ export const S3Reveal: React.FC = () => {
   const pawX = -500 + swipe * 2200;
   // ชิ้นส่วนบ้าน (layer จริงของเดโม) หล่นมาประกอบกัน
   const layers = [0.8, 1.0, 1.2, 1.4];
-  const done = pop(f, s(1.7), 8, 150);
-  const [sx, sy] = squash(f, s(1.7), 0.1);
+  const [sx, sy] = f < s(1.7) ? [1, 1] : squash(f, s(1.7), 0.06);
   const logo = pop(f, s(1.85), 9, 160);
   return (
     <AbsoluteFill>
       <Paper color="#FDF1F2" />
       <AbsoluteFill style={{rotate: `${f * 0.12}deg`, scale: '2.4', opacity: tw(f, s(1.7), s(2.1), 0, 0.55),
         background: `repeating-conic-gradient(from 0deg at 50% 50%, ${C.blush} 0 8deg, transparent 8deg 18deg)`}} />
-      {f < s(1.75) && layers.map((t, i) => {
-        const p = pop(f, s(t), 11, 160);
-        const dir = [[0, 900], [-1100, 0], [1100, 0], [0, -1100]][i];
-        return p ? <Img key={i} src={staticFile(`img/layer${i}.webp`)} style={{position: 'absolute', left: -20, top: 330, width: 1120, translate: `${dir[0] * (1 - p)}px ${dir[1] * (1 - p)}px`, rotate: `${(1 - p) * (i % 2 ? 14 : -14)}deg`, opacity: tw(f, s(1.66), s(1.75), 1, 0)}} /> : null;
-      })}
-      {f >= s(1.68) && <Room w={1150} x={540} y={400} frame={f} style={{scale: `${(0.85 + 0.15 * done) * sx} ${(0.85 + 0.15 * done) * sy}`, filter: 'drop-shadow(0 34px 30px rgba(94,58,40,.28))'}} />}
+      {/* ชิ้นส่วนบ้านเข้าที่ตรงตำแหน่งเดียวกับห้องจริง (ค่าจัดแนววัดจากภาพ: ห้อง = เลเยอร์×0.619 − (31,60)) */}
+      <AbsoluteFill style={{scale: `${sx} ${sy}`, transformOrigin: '50% 80%'}}>
+        <AbsoluteFill style={{filter: 'drop-shadow(0 34px 30px rgba(94,58,40,.28))'}}>
+          {f < s(1.82) && layers.map((t, i) => {
+            const p = pop(f, s(t), 13, 170);
+            const dir = [[0, 900], [-1100, 0], [1100, 0], [0, -1100]][i];
+            return p ? <Img key={i} src={staticFile(`img/layer${i}.webp`)} style={{position: 'absolute', left: ROOM.x - 31 * ROOM.k, top: ROOM.y - 60 * ROOM.k, width: 2620 * 0.619 * ROOM.k, translate: `${dir[0] * (1 - p)}px ${dir[1] * (1 - p)}px`, rotate: `${(1 - p) * (i % 2 ? 10 : -10)}deg`, opacity: tw(f, s(1.76), s(1.82), 1, 0)}} /> : null;
+          })}
+          {f >= s(1.68) && <Room w={1560 * ROOM.k} x={ROOM.x + 780 * ROOM.k} y={ROOM.y} frame={f} style={{opacity: tw(f, s(1.68), s(1.76), 0, 1)}} />}
+        </AbsoluteFill>
+      </AbsoluteFill>
       {/* โลโก้ */}
       {logo > 0 && (
         <>
-          <Kinetic words={['บ้าน', 'เหมียว']} y={175} size={180} at={s(1.85)} stagger={8} colors={[C.ink, C.accent]} font={F.cute} weight={700} stroke={28} gap={0.04} />
-          <Sticker x={540} y={440} at={s(2.15)} size={48} rot={-3} font={F.serif} bg={C.butter}>{sc.kicker}</Sticker>
+          <Kinetic words={['บ้าน', 'เหมียว']} y={160} size={180} at={s(1.85)} stagger={8} from="pop" colors={[C.ink, C.accent]} font={F.cute} weight={700} stroke={28} gap={0.04} />
+          <Sticker x={540} y={425} at={s(2.15)} size={48} rot={-3} font={F.serif} bg={C.butter}>{sc.kicker}</Sticker>
         </>
       )}
       {Array.from({length: 14}, (_, i) => (
-        <Sparkle key={i} x={70 + rnd(i) * 940} y={180 + rnd(i + 40) * 1150} size={50 + rnd(i + 5) * 70} at={s(1.72 + rnd(i + 2) * 0.6)} seed={i} color={i % 3 ? '#F4C95D' : C.accent} />
+        <Sparkle key={i} x={i % 2 ? 40 + rnd(i) * 130 : 910 + rnd(i) * 130} y={500 + rnd(i + 40) * 820} size={50 + rnd(i + 5) * 70} at={s(1.72 + rnd(i + 2) * 0.6)} seed={i} color={i % 3 ? '#F4C95D' : C.accent} />
       ))}
       {/* หยุดภาพ แล้วอุ้งเท้าปัดทุกอย่างออก */}
       {f < s(0.95) && (

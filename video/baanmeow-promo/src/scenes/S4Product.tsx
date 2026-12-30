@@ -2,50 +2,67 @@ import React from 'react';
 import {AbsoluteFill, useCurrentFrame} from 'remotion';
 import {C} from '../theme';
 import {float, pop, s, squash, tw, EASE} from '../components/anim';
-import {CARD, Captions, DemoTag, Doodle, Paper, PawStamp, Parcel, Pic, Screen, SectionHead, Sticker, Tap, Tape, cam, circlePath, toStage, type Key} from '../components/ui';
+import {CARD, Captions, DemoTag, Doodle, Paper, PawStamp, Pic, Screen, SectionHead, Spot, Sticker, Tap, Tape, cam, circlePath, toStage, type Key} from '../components/ui';
 import {LABELS, SCENES} from '../content';
 
-const KEYS_A: Key[] = [{t: 0, x: 585, y: 1100, z: 1}, {t: 1.6, x: 585, y: 1100, z: 1}, {t: 2.2, x: 560, y: 900, z: 1.3}];
-const KEYS_B: Key[] = [{t: 2.45, x: 560, y: 1450, z: 1.25}, {t: 3.1, x: 585, y: 1760, z: 1.16}, {t: 5, x: 585, y: 1770, z: 1.22}];
+// กล้องต่อเนื่องเส้นเดียว (ไม่กระโดด) อุ้งเท้าจึงอยู่บนปุ่มจริงตลอด
+const KEYS: Key[] = [{t: 0, x: 585, y: 1025, z: 1}, {t: 1.9, x: 585, y: 1025, z: 1}, {t: 2.6, x: 585, y: 980, z: 1.1}, {t: 3.5, x: 585, y: 980, z: 1.1}, {t: 4.2, x: 585, y: 1158, z: 1.1}, {t: 6, x: 585, y: 1162, z: 1.12}];
+const TAP = 3.0;
+
+/** กล่องที่ฝาติดกับตัวกล่อง เปิดออกจากบานพับด้านข้าง */
+const OpenBox: React.FC<{w: number; open: number}> = ({w, open}) => {
+  const mix = (a: number, b: number) => a + (b - a) * open;
+  const left = `8,46 40,8 ${mix(108, -18)},${mix(8, -46)} ${mix(101, -34)},${mix(46, -6)}`;
+  const right = `194,46 176,8 ${mix(108, 224)},${mix(8, -46)} ${mix(101, 236)},${mix(46, -6)}`;
+  return (
+    <svg width={w} height={w * 0.86} viewBox="0 0 200 172" style={{display: 'block', overflow: 'visible'}}>
+      <path d="M8 46 L40 8 H176 L194 46Z" fill={open > 0.05 ? C.kraftDark : '#EBC59B'} stroke={C.brown} strokeWidth={4} strokeLinejoin="round" />
+      <rect x={8} y={46} width={186} height={118} rx={8} fill={C.kraft} stroke={C.brown} strokeWidth={5} />
+      <path d="M160 46H194V156q0 8-8 8H160Z" fill={C.kraftDark} opacity={0.55} />
+      <path d="M88 46H122V92l-9-9-8 9-9-9-8 9Z" fill={C.blush} stroke={C.brown} strokeWidth={4} strokeLinejoin="round" />
+      <rect x={132} y={116} width={44} height={28} rx={4} fill={C.white} stroke={C.brown} strokeWidth={3} />
+      <path d="M138 125h30M138 134h20" stroke={C.brown} strokeWidth={3} strokeLinecap="round" />
+      {[left, right].map((p) => <polygon key={p} points={p} fill="#EBC59B" stroke={C.brown} strokeWidth={4} strokeLinejoin="round" />)}
+    </svg>
+  );
+};
 
 export const S4Product: React.FC = () => {
   const f = useCurrentFrame();
   const sc = SCENES[3];
-  const swapped = f >= s(2.45);
-  const view = cam(f, swapped ? KEYS_B : KEYS_A);
-  // กล่องหมุนเข้ากล้อง → เปิดฝา → กลายเป็นหน้าตู้ของ
+  const view = cam(f, KEYS);
+  // กล่องหมุนเข้ากล้อง → ฝาเปิด → หน้าตู้ของโตออกมาจากในกล่อง
   const hit = s(0.55);
   const inP = tw(f, 0, hit, 0, 1, EASE.out);
   const [sx, sy] = squash(f, hit, 0.18);
-  const openK = pop(f, s(1.05), 12, 140);
+  const openK = pop(f, s(1.15), 13, 130);
   const chip = toStage(view, 531, 729);
-  const badge = toStage(view, 500, 1791); // ป้าย "เหลือ 4 วัน" ในมุมมองกรองแล้ว
+  const badge = toStage(view, 501, 1149); // ป้าย "เหลือ 4 วัน" หลังกรอง
   return (
     <AbsoluteFill>
       <Paper color={C.mint} grid="rgba(255,255,255,.6)" />
-      <PawStamp x={960} y={300} rot={20} at={20} opacity={0.5} />
+      <PawStamp x={965} y={1480} rot={20} at={20} opacity={0.5} />
       <PawStamp x={90} y={1480} rot={-20} at={30} opacity={0.5} />
       {openK > 0 && (
-        <AbsoluteFill style={{scale: String(0.15 + 0.85 * openK), translate: `0 ${(1 - openK) * 300 + float(f, 2, 6, 30)}px`, rotate: `${(1 - openK) * -10}deg`}}>
-          <Screen src={swapped ? 'screens/product_free.png' : 'screens/product.png'} view={view} />
+        <AbsoluteFill style={{scale: String(0.3 + 0.7 * openK), translate: `0 ${float(f, 2, 4, 30)}px`, opacity: tw(f, s(1.15), s(1.25), 0, 1), transformOrigin: '540px 800px'}}>
+          <Screen src={f >= s(TAP) + 3 ? 'screens/product_free_al.png' : 'screens/product.png'} view={view} />
         </AbsoluteFill>
       )}
-      {f < s(1.35) && (
-        <div style={{position: 'absolute', left: 540 - 330, top: 620 + (1 - inP) * -900, rotate: `${(1 - inP) * 540}deg`, scale: `${sx * (0.4 + 0.6 * inP)} ${sy * (0.4 + 0.6 * inP)}`, opacity: tw(f, s(1.15), s(1.35), 1, 0), translate: `0 ${tw(f, s(1.05), s(1.35), 0, 500, EASE.in)}px`}}>
-          <Parcel w={660} />
-          {f > s(0.95) && [-1, 1].map((d) => <div key={d} style={{position: 'absolute', left: d < 0 ? 28 : 330, top: 140, width: 300, height: 90, background: C.kraft, border: `12px solid ${C.brown}`, borderRadius: 18, transformOrigin: d < 0 ? '0% 100%' : '100% 100%', rotate: `${d * tw(f, s(0.95), s(1.2), 0, 125, EASE.back)}deg`}} />)}
+      {f < s(1.5) && (
+        <div style={{position: 'absolute', left: 540 - 300, top: 640 + (1 - inP) * -900, rotate: `${(1 - inP) * 540}deg`, scale: `${sx * (0.4 + 0.6 * inP)} ${sy * (0.4 + 0.6 * inP)}`, opacity: tw(f, s(1.3), s(1.5), 1, 0), translate: `0 ${tw(f, s(1.15), s(1.5), 0, 560, EASE.in)}px`}}>
+          <OpenBox w={600} open={tw(f, s(0.92), s(1.18), 0, 1, EASE.back)} />
         </div>
       )}
-      <Pic src={f < s(2.0) ? 'img/staff_rabbit_moods_happy_a.webp' : f % 40 < 20 ? 'img/staff_rabbit_moods_happy_b.webp' : 'img/staff_rabbit_moods_happy_a.webp'} w={250} x={935} y={1230 + (1 - pop(f, s(1.5), 10, 150)) * 800} rot={float(f, 4, 4, 14)} />
-      <Sticker x={300} y={470} at={s(1.3)} out={s(2.3)} size={46} rot={-7} bg={C.butter} tape>{LABELS.productSteps[0]}</Sticker>
-      <Doodle d={circlePath(chip.x, chip.y, 175 * chip.k, 80 * chip.k)} at={s(2.05)} out={s(2.45)} width={11} />
-      <Tap x={chip.x} y={chip.y} at={s(2.4)} />
-      {f >= s(2.6) && <Sticker x={340} y={480} at={s(2.65)} size={46} rot={-6} bg={C.white} tape>{LABELS.productSteps[1]}</Sticker>}
-      <Doodle d={circlePath(badge.x, badge.y, 160 * badge.k, 62 * badge.k)} at={s(3.3)} width={11} color={C.accent} />
-      <Doodle d={`M 905 ${badge.y - 210} C 900 ${badge.y - 70}, 800 ${badge.y - 40}, ${badge.x + 150 * badge.k} ${badge.y} m 45 -38 l -45 38 l 52 26`} at={s(3.6)} width={11} color={C.brown} />
-      <Sticker x={780} y={badge.y - 300} at={s(3.75)} size={48} rot={7} bg={C.blush}>{LABELS.productSteps[2]}</Sticker>
-      <Tape x={CARD.left + 40} y={CARD.top - 34} rot={-30} at={s(1.3)} color={C.butter} />
-      <Tape x={CARD.left + CARD.w - 40} y={CARD.top - 34} rot={28} at={s(1.4)} color={C.blush} />
+      <Pic src={f < s(3.2) ? 'img/staff_rabbit_moods_happy_a.webp' : f % 40 < 20 ? 'img/staff_rabbit_moods_happy_b.webp' : 'img/staff_rabbit_moods_happy_a.webp'} w={170} x={945} y={205 + (1 - pop(f, s(1.5), 10, 150)) * -600} rot={float(f, 4, 3, 14)} />
+      <Spot view={view} r={[372, 1116, 260, 68]} from={s(4.25)} />
+      <Doodle d={circlePath(chip.x, chip.y, 205 * chip.k, 82 * chip.k)} at={s(2.55)} out={s(TAP) + 16} width={11} />
+      <Tap x={chip.x + 40} y={chip.y + 14} at={s(TAP)} />
+      <Sticker x={540} y={1310} at={s(1.45)} out={s(2.3)} size={46} rot={-4} bg={C.butter} tape>{LABELS.productSteps[0]}</Sticker>
+      <Sticker x={540} y={1310} at={s(2.45)} out={s(4.15)} size={46} rot={3} bg={C.white} tape>{LABELS.productSteps[1]}</Sticker>
+      <Sticker x={540} y={1310} at={s(4.3)} size={50} rot={-4} bg={C.blush}>{LABELS.productSteps[2]}</Sticker>
+      {f >= s(4.45) && <Doodle d={circlePath(badge.x, badge.y, 160 * badge.k, 58 * badge.k)} at={s(4.45)} width={10} color={C.accent} />}
+      <Tape x={CARD.left + 40} y={CARD.top - 34} rot={-30} at={s(1.4)} color={C.butter} />
+      <Tape x={CARD.left + CARD.w - 40} y={CARD.top - 34} rot={28} at={s(1.5)} color={C.blush} />
       <SectionHead title={sc.head[0]} sub={sc.head[1]} kicker={sc.kicker} icon="ic_box" color={C.butter} />
       <Captions caps={sc.caps} />
       <DemoTag text={LABELS.demo} />

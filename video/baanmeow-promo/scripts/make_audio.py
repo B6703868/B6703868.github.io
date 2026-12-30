@@ -1,5 +1,5 @@
 """สังเคราะห์เพลง + เสียงประกอบเองทั้งหมด (ต้นฉบับ ไม่มีลิขสิทธิ์ติด) และเช็กไฟล์เสียงพากย์ใน public/vo
-เพลง 120 BPM, C major, 35 วินาที · รัน: npm run audio"""
+เพลง 120 BPM, C major, ยาวเท่าคลิป · รัน: npm run audio"""
 import json, os, wave
 import numpy as np
 ROOT = os.path.join(os.path.dirname(__file__), '..')
@@ -65,7 +65,11 @@ for k, v in sfx.items():
     save(f'sfx/{k}.wav', v, 0.8)
 
 # ---------- เพลง ----------
-DUR = 35.0
+import re
+_secs = {k: float(v) for k, v in re.findall(r"id: '(\w+)', seconds: (\d+)", open(os.path.join(ROOT, 'src/content.ts'), encoding='utf-8').read())}
+_ids = list(_secs)
+DUR = sum(_secs.values())
+WARM_AT = sum(_secs[i] for i in _ids[:_ids.index('warm')])
 BEAT = 0.5
 N = lambda m: 440 * 2 ** ((m - 69) / 12)
 song = np.zeros(int(DUR * SR))
@@ -77,10 +81,11 @@ melody = [[76, 0, 79, 76, 0, 72, 74, 0], [72, 0, 76, 72, 69, 0, 72, 0], [69, 72,
 kick = sweep(130, 45, 0.22, 16)
 snare = mix(0.16, (0, noise(0.14, 1200, 7000) * env(int(.14 * SR), .001, 28), 1), (0, tone(190, .1, 30), .5))
 hat = noise(0.05, 7000, 16000) * env(int(.05 * SR), .001, 90)
-for bar in range(18):
+BARS = int(np.ceil(DUR / (4 * BEAT)))
+for bar in range(BARS):
     s0 = bar * 4 * BEAT
     notes, root = chords[bar % 4]
-    hook, drop, warm = bar < 2, 3 <= bar < 4, 12.5 <= bar < 15
+    hook, drop, warm = bar < 2, 3 <= bar < 4, WARM_AT <= s0 + 1 < WARM_AT + _secs['warm']
     # Hook = เบาและกระชับ, ช่วง Reveal เว้นเงียบ, ช่วงอบอุ่น = นุ่มลง
     for b in range(4):
         at = s0 + b * BEAT
@@ -96,7 +101,7 @@ for bar in range(18):
         if not warm:
             for n in notes:
                 put(at + BEAT * 0.5, tone(N(n), 0.22, 14, (1, .4, .2)), .11)
-    if warm or bar >= 16:
+    if warm or bar >= BARS - 2:
         for n in notes:
             put(s0, tone(N(n), 2.1, 1.2, (1, .3, .08), a=.08), .13)
     for i, m in enumerate(melody[bar % 4]):
