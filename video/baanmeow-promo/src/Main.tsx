@@ -104,7 +104,18 @@ const NoteWipe: React.FC = () => {
 };
 
 export const Main: React.FC = () => {
-  const spoken = (sec: number) => SCENES.some((sc) => (vo as Record<string, string>)[sc.id] && sc.caps.some(([a, b]) => sec >= startOf(sc.id) + a - 0.15 && sec < startOf(sc.id) + b + 0.15));
+  // 0 = ไม่มีเสียงพูด, 1 = กำลังพูด · ค่อย ๆ หรี่/คืนเพลงภายใน 0.2 วิ
+  const spoken = (sec: number) => {
+    let k = 0;
+    for (const sc of SCENES) {
+      if (!(vo as Record<string, string>)[sc.id]) continue;
+      for (const [a, b] of sc.caps) {
+        const gap = Math.max(startOf(sc.id) + a - sec, sec - startOf(sc.id) - b, 0);
+        k = Math.max(k, 1 - gap / 0.2);
+      }
+    }
+    return k;
+  };
   return (
     <AbsoluteFill style={{background: C.cream}}>
       {SCENES.map((sc, i) => {
@@ -122,14 +133,14 @@ export const Main: React.FC = () => {
       <Sequence from={s(startOf('end')) - 20} durationInFrames={48} name="note wipe" style={{zIndex: 5}}><NoteWipe /></Sequence>
 
       {/* เสียง */}
-      <Audio src={staticFile('audio/music.wav')} volume={(f) => (spoken(f / 60) ? 0.28 : 0.6)} />
+      <Audio src={staticFile('audio/music.wav')} volume={(f) => 0.6 - 0.36 * spoken(f / 60)} />
       {SFX.map(([scene, at, name, vol], i) => (
         <Sequence key={i} from={s(startOf(scene) + at)} name={`sfx ${name}`} showInTimeline={false}>
-          <Audio src={staticFile(`audio/sfx/${name}.wav`)} volume={vol * 0.75} />
+          <Audio src={staticFile(`audio/sfx/${name}.wav`)} volume={vol * (spoken(startOf(scene) + at) > 0.5 ? 0.45 : 0.75)} />
         </Sequence>
       ))}
       {Object.entries(vo as Record<string, string>).map(([id, file]) => (
-        <Sequence key={id} from={s(startOf(id) + 0.05)} name={`vo ${id}`}>
+        <Sequence key={id} from={s(startOf(id))} name={`vo ${id}`}>
           <Audio src={staticFile(file)} />
         </Sequence>
       ))}

@@ -1,1 +1,10 @@
-{}
+{
+ "hook": "vo/hook.wav",
+ "problem": "vo/problem.wav",
+ "reveal": "vo/reveal.wav",
+ "product": "vo/product.wav",
+ "studio": "vo/studio.wav",
+ "tracking": "vo/tracking.wav",
+ "warm": "vo/warm.wav",
+ "end": "vo/end.wav"
+}

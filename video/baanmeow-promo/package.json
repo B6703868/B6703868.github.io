@@ -5,6 +5,7 @@
     "studio": "remotion studio",
     "capture": "node scripts/capture.cjs",
     "audio": "python3 scripts/make_audio.py",
+    "vo": "python3 scripts/make_guide_vo.py",
     "render": "node scripts/render.mjs"
   },
   "dependencies": {
