@@ -23,7 +23,7 @@ if (stills) {
   });
   // แปลงช่วงสีเป็น TV range / BT.709 ให้สีตรงบนมือถือและ TikTok (ต้องมี ffmpeg ในเครื่อง)
   execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', 'out/.raw.mp4', '-vf', 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p',
-    '-c:v', 'libx264', '-crf', '18', '-preset', 'slow', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'copy', '-movflags', '+faststart', 'out/baanmeow-promo.mp4']);
+    '-c:v', 'libx264', '-crf', '18', '-preset', 'slow', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-af', 'volume=-1.5dB,alimiter=limit=0.8:level=false', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', 'out/baanmeow-promo.mp4']);
   fs.rmSync('out/.raw.mp4');
   console.log('done → out/baanmeow-promo.mp4');
 }
