@@ -1,0 +1,32 @@
+{
+  "name": "baanmeow-promo",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "capture": "node scripts/capture_rec.cjs",
+    "audio": "python3 scripts/make_audio.py",
+    "vo": "python3 scripts/make_guide_vo.py",
+    "capture:v2": "node scripts/v2/capture.cjs",
+    "vo:v2": "python3 scripts/v2/vo.py",
+    "audio:v2": "python3 scripts/v2/audio.py",
+    "render:v2": "node scripts/render.mjs --v2",
+    "render": "node scripts/render.mjs"
+  },
+  "dependencies": {
+    "@fontsource/anuphan": "^6.0.1",
+    "@fontsource/mali": "^6.0.1",
+    "@fontsource/mitr": "^6.0.1",
+    "@fontsource/playfair-display": "^6.0.1",
+    "@remotion/bundler": "^4.0.552",
+    "@remotion/cli": "^4.0.552",
+    "@remotion/media": "^4.0.552",
+    "@remotion/renderer": "^4.0.552",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remotion": "^4.0.552"
+  },
+  "devDependencies": {
+    "@types/react": "^19.3.4",
+    "typescript": "^7.1.2"
+  }
+}
